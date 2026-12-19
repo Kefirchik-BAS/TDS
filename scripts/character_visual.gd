@@ -96,6 +96,56 @@ func set_layer_texture(
 	_apply_animation(sprite, true)
 	return true
 
+## Adds one animation atlas to an existing layer without replacing its other states.
+## Each atlas is 32 frames wide by 32 direction rows high.
+func add_animation_atlas(
+	layer_name: String,
+	animation_name: String,
+	texture_path: String,
+	frame_size: Vector2i,
+	fps: float = 24.0,
+	loops: bool = true,
+	layer_z: int = 0,
+	layer_offset: Vector2 = Vector2.ZERO
+) -> bool:
+	if frame_size.x <= 0 or frame_size.y <= 0:
+		push_warning("CharacterVisual: frame size must be positive.")
+		return false
+	var texture := _load_cached_texture(texture_path)
+	if texture == null:
+		push_warning("CharacterVisual: texture not found: " + texture_path)
+		return false
+
+	var sprite: AnimatedSprite2D
+	var sprite_frames: SpriteFrames
+	if layers.has(layer_name):
+		sprite = layers[layer_name]["sprite"] as AnimatedSprite2D
+		sprite_frames = sprite.sprite_frames
+	else:
+		sprite = AnimatedSprite2D.new()
+		sprite.name = layer_name
+		sprite_frames = SpriteFrames.new()
+		sprite_frames.remove_animation("default")
+		sprite.sprite_frames = sprite_frames
+		add_child(sprite)
+		layers[layer_name] = {"sprite": sprite, "frames": sprite_frames}
+
+	for direction_index in range(DIRECTION_COUNT):
+		var animation_id := _directional_animation_name(animation_name, direction_index)
+		if sprite_frames.has_animation(animation_id):
+			sprite_frames.remove_animation(animation_id)
+		if not _append_atlas_animation(
+			sprite_frames, texture, texture.get_size(), animation_id,
+			direction_index, 32, frame_size, fps, loops
+		):
+			return false
+
+	sprite.position = layer_offset
+	sprite.z_index = layer_z
+	sprite.centered = true
+	_apply_animation(sprite, true)
+	return true
+
 func _append_atlas_animation(
 	sprite_frames: SpriteFrames,
 	texture: Texture2D,
