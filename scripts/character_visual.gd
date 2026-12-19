@@ -6,11 +6,16 @@ var layers: Dictionary = {}
 var current_state := "idle"
 var current_facing := "south"
 var _hit_lock := 0.0
+var _one_shot_lock := 0.0
 
 func _process(delta: float) -> void:
 	if _hit_lock > 0.0:
 		_hit_lock = maxf(0.0, _hit_lock - delta)
 		if _hit_lock == 0.0:
+			play_state("idle")
+	elif _one_shot_lock > 0.0:
+		_one_shot_lock = maxf(0.0, _one_shot_lock - delta)
+		if _one_shot_lock == 0.0 and current_state == "shoot":
 			play_state("idle")
 
 ## layout: {"idle_south":{"row":0,"frames":8,"fps":8,"loop":true}}
@@ -81,8 +86,13 @@ func set_facing_from_vector(direction: Vector2) -> void:
 	for layer_name in layers:
 		_apply_animation(layers[layer_name]["sprite"])
 
+func play_one_shot(state_name: String, lock_seconds: float = 0.18) -> void:
+	_one_shot_lock = maxf(0.05, lock_seconds)
+	play_state(state_name, true)
+
 func play_hit(lock_seconds: float = 0.32) -> void:
 	_hit_lock = maxf(0.05, lock_seconds)
+	_one_shot_lock = 0.0
 	play_state("hit", true)
 
 func _apply_animation(sprite: AnimatedSprite2D, force_restart: bool = false) -> void:
