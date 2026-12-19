@@ -135,7 +135,7 @@ func add_animation_atlas(
 		if sprite_frames.has_animation(animation_id):
 			sprite_frames.remove_animation(animation_id)
 		if not _append_atlas_animation(
-			sprite_frames, texture, texture.get_size(), animation_id,
+			sprite_frames, texture, Vector2i(texture.get_width(), texture.get_height()), animation_id,
 			direction_index, 32, frame_size, fps, loops
 		):
 			return false
@@ -257,3 +257,13 @@ func _apply_animation(sprite: AnimatedSprite2D, force_restart: bool = false) -> 
 		sprite.play(chosen)
 		if not force_restart:
 			sprite.frame_progress = progress
+
+
+## Returns whether a named visual layer is currently installed.
+func has_layer(layer_name: String) -> bool:
+	return layers.has(layer_name)
+
+## Changes draw order without rebuilding the atlas.
+func set_layer_z_index(layer_name: String, value: int) -> void:
+	if layers.has(layer_name):
+		(layers[layer_name]["sprite"] as AnimatedSprite2D).z_index = value
