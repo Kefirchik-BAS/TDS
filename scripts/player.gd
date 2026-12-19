@@ -36,6 +36,16 @@ func _ready() -> void:
 	character_visual.top_level = true
 	character_visual.global_position = global_position
 	add_child(character_visual)
+	weapon_profile = WeaponProfileScript.new()
+	weapon_profile.weapon_id = "starter_rifle"
+	weapon_profile.display_name = "Starter Rifle"
+	weapon_profile.magazine_size = MAGAZINE_SIZE
+	weapon_profile.reload_seconds = RELOAD_SECONDS
+	weapon_profile.fire_interval = 0.105
+	if FileAccess.file_exists(CHARACTER_MANIFEST):
+		var loaded: bool = AssetLoader.apply_manifest(character_visual, CHARACTER_MANIFEST)
+		if not loaded:
+			push_warning("Player: manifest could not be fully loaded; retaining debug placeholder.")
 	queue_redraw()
 
 func _physics_process(delta: float) -> void:
@@ -73,9 +83,11 @@ func shoot() -> void:
 		start_reload()
 		return
 	var bullet := BulletScript.new()
-	bullet.global_position = global_position + Vector2.RIGHT.rotated(rotation) * 20.0
-	bullet.direction = Vector2.RIGHT.rotated(rotation)
-	bullet.damage *= damage_multiplier
+	var facing_index: int = character_visual.current_direction
+	bullet.global_position = WeaponMountsScript.muzzle_world_position(global_position, facing_index, weapon_profile)
+	bullet.direction = weapon_profile.get_muzzle_direction(facing_index)
+	bullet.speed = weapon_profile.bullet_speed
+	bullet.damage = int(float(weapon_profile.bullet_damage) * damage_multiplier)
 	get_tree().current_scene.add_child(bullet)
 	character_visual.play_one_shot("shoot", 0.18)
 	if not infinite_ammo:
