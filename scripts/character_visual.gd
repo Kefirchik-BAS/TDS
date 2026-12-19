@@ -57,7 +57,7 @@ func set_layer_texture(
 
 	var sprite_frames := SpriteFrames.new()
 	sprite_frames.remove_animation("default")
-	var texture_size := texture.get_size()
+	var texture_size := Vector2i(texture.get_width(), texture.get_height())
 
 	for animation_name in layout:
 		var definition: Dictionary = layout[animation_name]
@@ -218,12 +218,17 @@ func play_state(state_name: String, force_restart: bool = false) -> void:
 func set_facing_from_vector(direction: Vector2) -> void:
 	if direction.length_squared() < 0.001:
 		return
-	# 0 = east; indices increase counter-clockwise in screen coordinates.
+	# In screen coordinates (+Y down), positive angles advance clockwise.
+	# D00 = east; direction indices increase clockwise in 11.25-degree steps.
 	var angle := fposmod(direction.angle(), TAU)
 	current_direction = int(round(angle / TAU * DIRECTION_COUNT)) % DIRECTION_COUNT
 	current_facing = LEGACY_DIRECTIONS[int(round(float(current_direction) / 4.0)) % 8]
 	for layer_name in layers:
 		_apply_animation(layers[layer_name]["sprite"] as AnimatedSprite2D)
+
+## True while a hit reaction or other one-shot animation owns the character pose.
+func is_action_locked() -> bool:
+	return _hit_lock > 0.0 or _one_shot_lock > 0.0
 
 func play_one_shot(state_name: String, lock_seconds: float = 0.18) -> void:
 	_one_shot_lock = maxf(0.05, lock_seconds)
