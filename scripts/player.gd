@@ -43,6 +43,7 @@ func _ready() -> void:
 	weapon_profile.magazine_size = MAGAZINE_SIZE
 	weapon_profile.reload_seconds = RELOAD_SECONDS
 	weapon_profile.fire_interval = 0.105
+	ammo = _magazine_capacity()
 	if FileAccess.file_exists(CHARACTER_MANIFEST):
 		var loaded: bool = AssetLoader.apply_manifest(character_visual, CHARACTER_MANIFEST)
 		if not loaded:
@@ -58,13 +59,18 @@ func _physics_process(delta: float) -> void:
 	character_visual.global_position = global_position
 	character_visual.rotation = 0.0
 	character_visual.set_facing_from_vector(get_global_mouse_position() - global_position)
+
+	# One-shot actions keep control of the pose until their lock expires.
 	if is_reloading:
-		if character_visual.current_state != "reload": character_visual.play_state("reload")
-	elif character_visual.current_state != "hit" and input_vector.length_squared() > 0.01:
-		var locomotion := "run" if is_running else "walk"
-		if character_visual.current_state != locomotion: character_visual.play_state(locomotion)
-	else:
-		if character_visual.current_state not in ["shoot", "hit", "idle"]:
+		if character_visual.current_state != "hit" and not character_visual.is_action_locked():
+			if character_visual.current_state != "reload":
+				character_visual.play_state("reload")
+	elif not character_visual.is_action_locked():
+		if input_vector.length_squared() > 0.01:
+			var locomotion := "run" if is_running else "walk"
+			if character_visual.current_state != locomotion:
+				character_visual.play_state(locomotion)
+		elif character_visual.current_state != "idle":
 			character_visual.play_state("idle")
 
 	fire_cooldown = maxf(0.0, fire_cooldown - delta)
@@ -100,18 +106,29 @@ func shoot() -> void:
 
 ## Starts a magazine reload if reserve ammunition is available.
 func start_reload() -> void:
-	if is_reloading or ammo == MAGAZINE_SIZE or reserve_ammo <= 0:
+	if is_reloading or ammo >= _magazine_capacity() or reserve_ammo <= 0:
 		return
 	is_reloading = true
-	reload_timer = RELOAD_SECONDS
+	reload_timer = _reload_duration()
+	character_visual.play_state("reload", true)
 
 ## Transfers ammunition when the reload timer finishes.
 func _finish_reload() -> void:
-	var needed := MAGAZINE_SIZE - ammo
+	var needed := _magazine_capacity() - ammo
 	var loaded := mini(needed, reserve_ammo)
 	ammo += loaded
 	reserve_ammo -= loaded
 	is_reloading = false
+
+func _magazine_capacity() -> int:
+	if weapon_profile == null:
+		return MAGAZINE_SIZE
+	return maxi(1, weapon_profile.magazine_size)
+
+func _reload_duration() -> float:
+	if weapon_profile == null:
+		return RELOAD_SECONDS
+	return maxf(0.05, weapon_profile.reload_seconds)
 
 ## Restores health for debug testing.
 func heal(amount: int = 100) -> void:
