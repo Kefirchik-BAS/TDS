@@ -3,6 +3,10 @@ extends CharacterBody2D
 
 const BulletScript = preload("res://scripts/bullet.gd")
 const VisualScript = preload("res://scripts/character_visual.gd")
+const AssetLoader = preload("res://scripts/character_asset_loader.gd")
+const WeaponProfileScript = preload("res://scripts/weapon_profile.gd")
+const WeaponMountsScript = preload("res://scripts/weapon_mounts.gd")
+const CHARACTER_MANIFEST := "res://assets/characters/operative/manifest.json"
 const WALK_SPEED := 160.0
 const RUN_SPEED := 255.0
 const MAGAZINE_SIZE := 24
@@ -17,6 +21,7 @@ var is_reloading := false
 var infinite_ammo := false
 var damage_multiplier := 1.0
 var character_visual: CharacterVisual
+var weapon_profile: WeaponProfile
 
 func _ready() -> void:
 	collision_layer = 1
@@ -75,7 +80,7 @@ func shoot() -> void:
 	character_visual.play_one_shot("shoot", 0.18)
 	if not infinite_ammo:
 		ammo -= 1
-	fire_cooldown = 0.105
+	fire_cooldown = weapon_profile.fire_interval
 
 ## Starts a magazine reload if reserve ammunition is available.
 func start_reload() -> void:
