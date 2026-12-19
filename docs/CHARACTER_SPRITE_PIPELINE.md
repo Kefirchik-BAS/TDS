@@ -37,7 +37,7 @@ Load only the states required by the current character and equipment. Avoid eage
 
 ## Runtime integration
 
-`CharacterVisual.add_animation_atlas(layer_name, state, texture_path, frame_size, fps, loops, z_index, offset)` adds one state atlas to a layer without removing its other states. Call it for each available state. The older `set_layer_texture` API remains supported for legacy single-row layouts and combined atlases.
+`CharacterVisual.add_animation_atlas(layer_name, state, texture_path, frame_size, fps, loops, z_index, offset)` adds one state atlas to a layer without removing its other states. Call it for each available state. The older `set_layer_texture` API remains supported for legacy single-row layouts and combined atlases. To load a JSON loadout, create a `CharacterVisual` node and call `CharacterAssetLoader.apply_manifest(visual, "res://assets/characters/operative/manifest.json")`. Atlas paths are resolved relative to the manifest. The checked-in `player_manifest.example.json` is a schema example; its art paths are intentionally placeholders until production PNGs are delivered.
 
 The renderer preserves animation progress when changing direction, preventing the animation from snapping back to frame zero during aim rotation. The existing `play_state`, `play_one_shot`, `play_hit`, `equip_layer`, and `remove_layer` interfaces remain available.
 
