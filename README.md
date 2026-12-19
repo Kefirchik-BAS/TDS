@@ -40,7 +40,7 @@ A Godot 4 top-down shooter prototype.
 
 ## Browser build
 
-The Web export is built by GitHub Actions and published with GitHub Pages whenever changes are pushed to `main`. The first deployment may take a few minutes. If the link is not live yet, check the **Actions** tab for the Pages deployment workflow.
+The Web export is built by GitHub Actions and published with GitHub Pages whenever changes are pushed to `main`. The pipeline imports and validates the Godot project before exporting. The first deployment may take a few minutes. If the link is not live yet, check the **Actions** tab for the Pages deployment workflow.
 
 ## Current limitations
 
