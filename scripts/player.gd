@@ -6,6 +6,7 @@ const VisualScript = preload("res://scripts/character_visual.gd")
 const AssetLoader = preload("res://scripts/character_asset_loader.gd")
 const WeaponProfileScript = preload("res://scripts/weapon_profile.gd")
 const WeaponMountsScript = preload("res://scripts/weapon_mounts.gd")
+const WeaponEffectScript = preload("res://scripts/weapon_effect.gd")
 const CHARACTER_MANIFEST := "res://assets/characters/operative/manifest.json"
 const WALK_SPEED := 160.0
 const RUN_SPEED := 255.0
@@ -89,6 +90,9 @@ func shoot() -> void:
 	bullet.speed = weapon_profile.bullet_speed
 	bullet.damage = int(float(weapon_profile.bullet_damage) * damage_multiplier)
 	get_tree().current_scene.add_child(bullet)
+	_spawn_weapon_effect(WeaponEffectScript.EffectKind.MUZZLE, bullet.global_position, bullet.direction)
+	var casing_position := WeaponMountsScript.casing_world_position(global_position, facing_index, weapon_profile)
+	_spawn_weapon_effect(WeaponEffectScript.EffectKind.CASING, casing_position, bullet.direction)
 	character_visual.play_one_shot("shoot", 0.18)
 	if not infinite_ammo:
 		ammo -= 1
@@ -118,6 +122,8 @@ func take_damage(amount: int) -> void:
 	character_visual.play_hit()
 
 func _draw() -> void:
+	if character_visual != null and not character_visual.layers.is_empty():
+		return
 	draw_circle(Vector2.ZERO, 15.0, Color("#26302e"))
 	draw_colored_polygon(PackedVector2Array([
 		Vector2(15, 0), Vector2(5, -11), Vector2(-10, -9),
@@ -125,3 +131,14 @@ func _draw() -> void:
 	]), Color("#c4b99b"))
 	draw_line(Vector2(5, 0), Vector2(27, 0), Color("#252a28"), 7.0)
 	draw_line(Vector2(5, 0), Vector2(27, 0), Color("#727b73"), 3.0)
+
+## Spawns temporary geometry effects until final VFX sprite sheets are supplied.
+func _spawn_weapon_effect(kind: int, at: Vector2, direction: Vector2) -> void:
+	var effect := WeaponEffectScript.new()
+	effect.kind = kind
+	effect.travel_direction = direction
+	effect.global_position = at
+	if kind == WeaponEffectScript.EffectKind.CASING:
+		effect.velocity = Vector2(-direction.y, direction.x) * 85.0 + Vector2(0.0, -35.0)
+		effect.lifetime = 0.42
+	get_tree().current_scene.add_child(effect)
