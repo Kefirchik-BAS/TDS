@@ -1,0 +1,113 @@
+{
+  "schema_version": 1,
+  "art_direction": {
+    "camera": "top_down_3_4",
+    "style": "grounded_stylized_realism",
+    "transparent_background": true,
+    "frame_size": [
+      128,
+      128
+    ],
+    "directions": [
+      "south",
+      "south_west",
+      "west",
+      "north_west",
+      "north",
+      "north_east",
+      "east",
+      "south_east"
+    ],
+    "fps_target": "10-16 fps"
+  },
+  "layer_order": [
+    {
+      "name": "backpack",
+      "z": -3
+    },
+    {
+      "name": "legs",
+      "z": -2
+    },
+    {
+      "name": "body",
+      "z": 0
+    },
+    {
+      "name": "armor",
+      "z": 1
+    },
+    {
+      "name": "arms",
+      "z": 2
+    },
+    {
+      "name": "weapon",
+      "z": 3
+    },
+    {
+      "name": "helmet",
+      "z": 4
+    },
+    {
+      "name": "effects",
+      "z": 5
+    }
+  ],
+  "animations": {
+    "idle": {
+      "frames": 8,
+      "fps": 8,
+      "loop": true
+    },
+    "walk": {
+      "frames": 8,
+      "fps": 12,
+      "loop": true
+    },
+    "run": {
+      "frames": 10,
+      "fps": 15,
+      "loop": true
+    },
+    "hit": {
+      "frames": 5,
+      "fps": 18,
+      "loop": false
+    },
+    "shoot": {
+      "frames": 4,
+      "fps": 18,
+      "loop": false
+    },
+    "reload": {
+      "frames": 10,
+      "fps": 12,
+      "loop": false
+    }
+  },
+  "weapon_families": {
+    "pistol": {
+      "arms": "one_hand"
+    },
+    "assault_rifle": {
+      "arms": "two_hand_rifle"
+    },
+    "shotgun": {
+      "arms": "two_hand_shotgun"
+    },
+    "machine_gun": {
+      "arms": "two_hand_heavy"
+    }
+  },
+  "equipment_slots": [
+    "helmet",
+    "face",
+    "armor",
+    "vest",
+    "backpack",
+    "gloves",
+    "legs",
+    "boots"
+  ]
+}
