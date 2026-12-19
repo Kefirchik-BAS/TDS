@@ -2,6 +2,7 @@ extends CharacterBody2D
 ## Player movement, aiming, shooting, health and magazine management.
 
 const BulletScript = preload("res://scripts/bullet.gd")
+const VisualScript = preload("res://scripts/character_visual.gd")
 const MOVE_SPEED := 255.0
 const MAGAZINE_SIZE := 24
 const RELOAD_SECONDS := 1.25
@@ -14,6 +15,7 @@ var reload_timer := 0.0
 var is_reloading := false
 var infinite_ammo := false
 var damage_multiplier := 1.0
+var character_visual: CharacterVisual
 
 func _ready() -> void:
 	collision_layer = 1
@@ -23,6 +25,9 @@ func _ready() -> void:
 	shape.radius = 13.0
 	collision.shape = shape
 	add_child(collision)
+	character_visual = VisualScript.new()
+	character_visual.name = "CharacterVisual"
+	add_child(character_visual)
 	queue_redraw()
 
 func _physics_process(delta: float) -> void:
@@ -30,12 +35,22 @@ func _physics_process(delta: float) -> void:
 	velocity = input_vector * MOVE_SPEED
 	move_and_slide()
 	look_at(get_global_mouse_position())
+	character_visual.set_facing_from_vector(get_global_mouse_position() - global_position)
+	if is_reloading:
+		if character_visual.current_state != "reload": character_visual.play_state("reload")
+	elif input_vector.length_squared() > 0.01:
+		var locomotion := "run" if input_vector.length() > 0.85 else "walk"
+		if character_visual.current_state != locomotion: character_visual.play_state(locomotion)
+	else:
+		if character_visual.current_state not in ["shoot", "hit", "idle"]:
+			character_visual.play_state("idle")
 
 	fire_cooldown = maxf(0.0, fire_cooldown - delta)
 	if is_reloading:
 		reload_timer -= delta
 		if reload_timer <= 0.0:
 			_finish_reload()
+			character_visual.play_state("idle", true)
 	if Input.is_action_just_pressed("reload"):
 		start_reload()
 	if Input.is_action_pressed("shoot") and fire_cooldown <= 0.0 and not is_reloading:
@@ -51,6 +66,7 @@ func shoot() -> void:
 	bullet.direction = Vector2.RIGHT.rotated(rotation)
 	bullet.damage *= damage_multiplier
 	get_tree().current_scene.add_child(bullet)
+	character_visual.play_state("shoot", true)
 	if not infinite_ammo:
 		ammo -= 1
 	fire_cooldown = 0.105
@@ -76,6 +92,7 @@ func heal(amount: int = 100) -> void:
 
 func take_damage(amount: int) -> void:
 	health = maxi(0, health - amount)
+	character_visual.play_hit()
 
 func _draw() -> void:
 	draw_circle(Vector2.ZERO, 15.0, Color("#26302e"))
