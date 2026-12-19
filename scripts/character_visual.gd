@@ -21,7 +21,7 @@ static var _texture_cache: Dictionary = {}
 var layers: Dictionary = {}
 var current_state := "idle"
 var current_facing := "south"
-var current_direction := 16
+var current_direction := 8
 var _hit_lock := 0.0
 var _one_shot_lock := 0.0
 
@@ -99,7 +99,7 @@ func set_layer_texture(
 func _append_atlas_animation(
 	sprite_frames: SpriteFrames,
 	texture: Texture2D,
-	texture_size: Vector2,
+	texture_size: Vector2i,
 	animation_id: String,
 	row: int,
 	frame_count: int,
@@ -169,7 +169,7 @@ func set_facing_from_vector(direction: Vector2) -> void:
 	if direction.length_squared() < 0.001:
 		return
 	# 0 = east; indices increase counter-clockwise in screen coordinates.
-	var angle := fposmod(-direction.angle(), TAU)
+	var angle := fposmod(direction.angle(), TAU)
 	current_direction = int(round(angle / TAU * DIRECTION_COUNT)) % DIRECTION_COUNT
 	current_facing = LEGACY_DIRECTIONS[int(round(float(current_direction) / 4.0)) % 8]
 	for layer_name in layers:
