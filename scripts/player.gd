@@ -3,7 +3,8 @@ extends CharacterBody2D
 
 const BulletScript = preload("res://scripts/bullet.gd")
 const VisualScript = preload("res://scripts/character_visual.gd")
-const MOVE_SPEED := 255.0
+const WALK_SPEED := 160.0
+const RUN_SPEED := 255.0
 const MAGAZINE_SIZE := 24
 const RELOAD_SECONDS := 1.25
 
@@ -32,14 +33,15 @@ func _ready() -> void:
 
 func _physics_process(delta: float) -> void:
 	var input_vector := Input.get_vector("move_left", "move_right", "move_up", "move_down")
-	velocity = input_vector * MOVE_SPEED
+	var is_running := Input.is_key_pressed(KEY_SHIFT)
+	velocity = input_vector * (RUN_SPEED if is_running else WALK_SPEED)
 	move_and_slide()
 	look_at(get_global_mouse_position())
 	character_visual.set_facing_from_vector(get_global_mouse_position() - global_position)
 	if is_reloading:
 		if character_visual.current_state != "reload": character_visual.play_state("reload")
 	elif input_vector.length_squared() > 0.01:
-		var locomotion := "run" if input_vector.length() > 0.85 else "walk"
+		var locomotion := "run" if is_running else "walk"
 		if character_visual.current_state != locomotion: character_visual.play_state(locomotion)
 	else:
 		if character_visual.current_state not in ["shoot", "hit", "idle"]:
@@ -66,7 +68,7 @@ func shoot() -> void:
 	bullet.direction = Vector2.RIGHT.rotated(rotation)
 	bullet.damage *= damage_multiplier
 	get_tree().current_scene.add_child(bullet)
-	character_visual.play_state("shoot", true)
+	character_visual.play_one_shot("shoot", 0.18)
 	if not infinite_ammo:
 		ammo -= 1
 	fire_cooldown = 0.105
