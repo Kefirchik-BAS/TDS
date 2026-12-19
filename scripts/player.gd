@@ -28,6 +28,8 @@ func _ready() -> void:
 	add_child(collision)
 	character_visual = VisualScript.new()
 	character_visual.name = "CharacterVisual"
+	character_visual.top_level = true
+	character_visual.global_position = global_position
 	add_child(character_visual)
 	queue_redraw()
 
@@ -37,10 +39,12 @@ func _physics_process(delta: float) -> void:
 	velocity = input_vector * (RUN_SPEED if is_running else WALK_SPEED)
 	move_and_slide()
 	look_at(get_global_mouse_position())
+	character_visual.global_position = global_position
+	character_visual.rotation = 0.0
 	character_visual.set_facing_from_vector(get_global_mouse_position() - global_position)
 	if is_reloading:
 		if character_visual.current_state != "reload": character_visual.play_state("reload")
-	elif input_vector.length_squared() > 0.01:
+	elif character_visual.current_state != "hit" and input_vector.length_squared() > 0.01:
 		var locomotion := "run" if is_running else "walk"
 		if character_visual.current_state != locomotion: character_visual.play_state(locomotion)
 	else:
