@@ -23,10 +23,20 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Check Godot and import project resources
+      - name: Prepare Godot export templates and import project
         run: |
           godot --version
+          mkdir -p "$HOME/.local/share/godot"
+          if [ -d /root/.local/share/godot/export_templates ]; then
+            cp -a /root/.local/share/godot/export_templates "$HOME/.local/share/godot/"
+          fi
+          find "$HOME/.local/share/godot/export_templates" -maxdepth 2 -type f -name 'web_nothreads_*' -print
+          test -f "$HOME/.local/share/godot/export_templates/4.3.stable/web_nothreads_release.zip"
           godot --headless --editor --path . --import
+
+      - name: Validate project scripts
+        run: |
+          godot --headless --path . --editor --quit
 
       - name: Export Web build
         run: |
