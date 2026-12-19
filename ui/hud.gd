@@ -25,7 +25,7 @@ func _process(delta: float) -> void:
 	for sample in fps_samples:
 		average_ms += sample
 	average_ms /= maxf(1.0, float(fps_samples.size()))
-	var elapsed := game.elapsed_time if is_instance_valid(game) else 0.0
+	var elapsed: float = game.elapsed_time if is_instance_valid(game) else 0.0
 	status_label.text = "FPS %d  |  Frame %.2f ms (avg %.2f)  |  HP %d  |  Ammo %d/%d  |  %02d:%02d" % [
 		fps, frame_ms, average_ms, player.health, player.ammo, player.reserve_ammo,
 		int(elapsed) / 60, int(elapsed) % 60
