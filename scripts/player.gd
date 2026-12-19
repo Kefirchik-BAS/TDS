@@ -1,0 +1,87 @@
+extends CharacterBody2D
+## Player movement, aiming, shooting, health and magazine management.
+
+const BulletScript = preload("res://scripts/bullet.gd")
+const MOVE_SPEED := 255.0
+const MAGAZINE_SIZE := 24
+const RELOAD_SECONDS := 1.25
+
+var health := 100
+var ammo := MAGAZINE_SIZE
+var reserve_ammo := 120
+var fire_cooldown := 0.0
+var reload_timer := 0.0
+var is_reloading := false
+var infinite_ammo := false
+var damage_multiplier := 1.0
+
+func _ready() -> void:
+	collision_layer = 1
+	collision_mask = 1
+	var collision := CollisionShape2D.new()
+	var shape := CircleShape2D.new()
+	shape.radius = 13.0
+	collision.shape = shape
+	add_child(collision)
+	queue_redraw()
+
+func _physics_process(delta: float) -> void:
+	var input_vector := Input.get_vector("move_left", "move_right", "move_up", "move_down")
+	velocity = input_vector * MOVE_SPEED
+	move_and_slide()
+	look_at(get_global_mouse_position())
+
+	fire_cooldown = maxf(0.0, fire_cooldown - delta)
+	if is_reloading:
+		reload_timer -= delta
+		if reload_timer <= 0.0:
+			_finish_reload()
+	if Input.is_action_just_pressed("reload"):
+		start_reload()
+	if Input.is_action_pressed("shoot") and fire_cooldown <= 0.0 and not is_reloading:
+		shoot()
+
+## Fires one projectile from the weapon muzzle.
+func shoot() -> void:
+	if ammo <= 0 and not infinite_ammo:
+		start_reload()
+		return
+	var bullet := BulletScript.new()
+	bullet.global_position = global_position + Vector2.RIGHT.rotated(rotation) * 20.0
+	bullet.direction = Vector2.RIGHT.rotated(rotation)
+	bullet.damage *= damage_multiplier
+	get_tree().current_scene.add_child(bullet)
+	if not infinite_ammo:
+		ammo -= 1
+	fire_cooldown = 0.105
+
+## Starts a magazine reload if reserve ammunition is available.
+func start_reload() -> void:
+	if is_reloading or ammo == MAGAZINE_SIZE or reserve_ammo <= 0:
+		return
+	is_reloading = true
+	reload_timer = RELOAD_SECONDS
+
+## Transfers ammunition when the reload timer finishes.
+func _finish_reload() -> void:
+	var needed := MAGAZINE_SIZE - ammo
+	var loaded := mini(needed, reserve_ammo)
+	ammo += loaded
+	reserve_ammo -= loaded
+	is_reloading = false
+
+## Restores health for debug testing.
+func heal(amount: int = 100) -> void:
+	health = mini(100, health + amount)
+
+func take_damage(amount: int) -> void:
+	health = maxi(0, health - amount)
+
+func _draw() -> void:
+	draw_circle(Vector2.ZERO, 15.0, Color("#26302e"))
+	draw_colored_polygon(PackedVector2Array([
+		Vector2(15, 0), Vector2(5, -11), Vector2(-10, -9),
+		Vector2(-14, 0), Vector2(-10, 9), Vector2(5, 11)
+	]), Color("#c4b99b"))
+	draw_line(Vector2(5, 0), Vector2(27, 0), Color("#252a28"), 7.0)
+	draw_line(Vector2(5, 0), Vector2(27, 0), Color("#727b73"), 3.0)
