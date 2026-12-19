@@ -37,8 +37,9 @@ jobs:
       - name: Validate character manifests and atlas files
         run: |
           apt-get update -qq
-          apt-get install -y -qq python3
-          python3 -m py_compile tools/validate_character_assets.py
+          apt-get install -y -qq python3 python3-pil
+          python3 -m py_compile tools/validate_character_assets.py tools/assemble_character_atlas.py tools/test_assemble_character_atlas.py
+          python3 -m unittest discover -s tools -p 'test_*.py' -v
           if find assets/characters -type f -name 'manifest.json' ! -name '*.example.json' -print -quit | grep -q .; then
             find assets/characters -type f -name 'manifest.json' ! -name '*.example.json' -exec python3 tools/validate_character_assets.py {} +
           else
