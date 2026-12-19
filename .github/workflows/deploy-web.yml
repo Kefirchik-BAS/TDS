@@ -23,10 +23,17 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Check Godot and import project resources
+        run: |
+          godot --version
+          godot --headless --editor --path . --import
+
       - name: Export Web build
         run: |
           mkdir -p build
           godot --headless --verbose --path . --export-release "Web" build/index.html
+          test -s build/index.html
+          find build -maxdepth 2 -type f -printf '%p %s bytes\n'
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
