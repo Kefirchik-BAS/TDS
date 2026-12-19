@@ -34,6 +34,16 @@ jobs:
           test -f "$HOME/.local/share/godot/export_templates/4.3.stable/web_nothreads_release.zip"
           godot --headless --editor --path . --import
 
+      - name: Validate character manifests and atlas files
+        run: |
+          python3 -m py_compile tools/validate_character_assets.py
+          mapfile -t manifests < <(find assets/characters -type f -name 'manifest.json' ! -name '*.example.json' 2>/dev/null | sort)
+          if [ "${#manifests[@]}" -gt 0 ]; then
+            python3 tools/validate_character_assets.py "${manifests[@]}"
+          else
+            echo "No production character manifests yet; schema example is intentionally excluded."
+          fi
+
       - name: Validate project scripts
         run: |
           godot --headless --path . --editor --quit
