@@ -1,13 +1,17 @@
 # Tactical Arena
 
-A Godot 4 top-down shooter prototype. The repository starts with a playable technical foundation rather than finished production art.
+> **🎮 PLAY THE LATEST BUILD:** [Open the browser version](https://kefirchik-bas.github.io/TDS/)
+>
+> The link above is permanent. Every successful push to `main` automatically rebuilds and publishes the latest version.
+
+A Godot 4 top-down shooter prototype.
 
 ## Requirements
 
 - Godot Engine 4.3 or newer (Compatibility renderer).
 - No external assets are required for the first launch.
 
-## Run
+## Run locally
 
 1. Download or clone this repository.
 2. Open the folder in Godot using **Import**.
@@ -32,12 +36,15 @@ A Godot 4 top-down shooter prototype. The repository starts with a playable tech
 - Top-down player movement, mouse aiming and magazine-based shooting.
 - Basic enemy targets that approach and damage the player at close range.
 - F1 debug panel and F2–F4 testing shortcuts.
-- Performance HUD: FPS, current/rolling frame time, health, ammunition and session timer.
-- Comments in scripts describing the purpose of each major function.
+- Performance HUD: FPS, frame time, health, ammunition and session timer.
+
+## Browser build
+
+The Web export is built by GitHub Actions and published with GitHub Pages whenever changes are pushed to `main`. The first deployment may take a few minutes. If the link is not live yet, check the **Actions** tab for the Pages deployment workflow.
 
 ## Current limitations
 
-This is an early prototype. It does not yet include final realistic art, recorded weapon sounds, animations, advanced enemy navigation, weapon variety, save/settings systems, or automated gameplay tests. The enemy AI is intentionally simple and does not pathfind around cover. Performance values are diagnostic estimates, not a full profiler.
+This is an early prototype. It does not yet include final realistic art, recorded weapon sounds, animations, advanced enemy navigation, weapon variety, save/settings systems, or automated gameplay tests. The enemy AI is intentionally simple and does not pathfind around cover.
 
 ## Project layout
 
@@ -48,11 +55,3 @@ This is an early prototype. It does not yet include final realistic art, recorde
 - `scripts/bullet.gd` — projectile collision and damage.
 - `scripts/arena_grid.gd` — floor grid renderer.
 - `ui/hud.gd` — performance display and debug shortcuts.
-
-## Next development milestones
-
-1. Run the project in Godot and fix any engine-reported issues.
-2. Replace placeholder geometry with a coherent realistic 2D art set.
-3. Add licensed/recorded sound effects and audio mixing.
-4. Improve enemy navigation, combat feedback and balancing.
-5. Add automated smoke tests and a reproducible build/export pipeline.
