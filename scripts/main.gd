@@ -11,9 +11,15 @@ var player: CharacterBody2D
 var hud: CanvasLayer
 var elapsed_time := 0.0
 var kill_count := 0
+var _solid_rects: Array[Rect2] = []
+var _prop_rects: Array[Rect2] = []
 
 func _ready() -> void:
 	_build_arena()
+	var audio_manager := Node.new()
+	audio_manager.name = "AudioManager"
+	audio_manager.set_script(load("res://scripts/audio_manager.gd"))
+	add_child(audio_manager)
 	var persistent_effects := Node2D.new()
 	persistent_effects.name = "PersistentEffects"
 	persistent_effects.set_script(load("res://scripts/persistent_effects.gd"))
@@ -93,7 +99,7 @@ func _build_arena() -> void:
 		_add_object(p, "barrel", Vector2(25, 25))
 	for p in [Vector2(-550,-500), Vector2(-450,-500), Vector2(-350,-500), Vector2(650,-250), Vector2(760,-250), Vector2(870,-250), Vector2(900,300), Vector2(1010,300), Vector2(1120,300), Vector2(-1200,350), Vector2(-1080,350), Vector2(-960,350), Vector2(-250,500), Vector2(-130,500), Vector2(-10,500), Vector2(500,950), Vector2(620,950)]:
 		_add_object(p, "crate", Vector2(58, 52))
-	for p in [Vector2(-250,-920), Vector2(50,-920), Vector2(350,-920), Vector2(400,650), Vector2(520,650), Vector2(-520,200), Vector2(-400,200), Vector2(250,250), Vector2(250,350)]:
+	for p in [Vector2(400,650), Vector2(520,650), Vector2(-520,200), Vector2(-400,200), Vector2(250,250), Vector2(250,350)]:
 		_add_object(p, "machine", Vector2(100, 70))
 	for p in [Vector2(700,-50), Vector2(820,-50), Vector2(940,-50), Vector2(-1450,800), Vector2(-1330,800), Vector2(-1210,800)]:
 		_add_object(p, "pallet", Vector2(86, 46))
@@ -159,6 +165,7 @@ func _add_zone_label(at: Vector2, label_text: String) -> void:
 	add_child(label)
 
 func _add_wall(at: Vector2, dimensions: Vector2) -> void:
+	_solid_rects.append(Rect2(at - dimensions * 0.5, dimensions))
 	var wall := StaticBody2D.new()
 	wall.position = at
 	wall.collision_layer = 1
@@ -190,6 +197,15 @@ func _add_wall(at: Vector2, dimensions: Vector2) -> void:
 	add_child(wall)
 
 func _add_object(at: Vector2, kind: String, dimensions: Vector2) -> void:
+	# Reject intersecting placements so props never stack or clip into solid walls.
+	var candidate := Rect2(at - dimensions * 0.5, dimensions).grow(5.0)
+	for solid in _solid_rects:
+		if solid.intersects(candidate):
+			return
+	for placed in _prop_rects:
+		if placed.intersects(candidate):
+			return
+	_prop_rects.append(candidate)
 	var prop := FactoryObjectScript.new()
 	prop.position = at
 	prop.kind = kind
