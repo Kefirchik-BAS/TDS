@@ -47,6 +47,7 @@ jobs:
           fi
 
       - name: Validate project scripts
+        shell: bash
         run: |
           set -o pipefail
           godot --headless --path . --editor --quit 2>&1 | tee /tmp/godot-validation.log
@@ -56,6 +57,7 @@ jobs:
           fi
 
       - name: Export Web build
+        shell: bash
         run: |
           set -o pipefail
           mkdir -p build
