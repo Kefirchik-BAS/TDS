@@ -13,9 +13,9 @@ func _process(delta: float) -> void:
 	if actor is CharacterBody2D:
 		moving = actor.velocity.length_squared() > 25.0
 		var facing := Vector2.UP
-		if is_enemy and actor.get("facing") is Vector2:
+		if is_enemy:
 			facing = actor.get("facing")
-		elif not is_enemy:
+		else:
 			facing = actor.get_global_mouse_position() - actor.global_position
 		if facing.length_squared() > 0.01:
 			global_rotation = facing.angle() + PI * 0.5
