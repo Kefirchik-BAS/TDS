@@ -79,7 +79,6 @@ func _physics_process(delta: float) -> void:
 			footstep_timer = 0.29 if is_running else 0.42
 	else:
 		footstep_timer = 0.08
-	look_at(get_global_mouse_position())
 	character_visual.global_position = global_position
 	character_visual.rotation = 0.0
 	character_visual.set_facing_from_vector(get_global_mouse_position() - global_position)
@@ -128,7 +127,7 @@ func shoot() -> void:
 	get_tree().current_scene.add_child(bullet)
 	_spawn_weapon_effect(WeaponEffectScript.EffectKind.MUZZLE, bullet.global_position, bullet.direction)
 	var casing_position := WeaponMountsScript.casing_world_position(global_position, facing_index, weapon_profile)
-	_add_permanent_mark(PersistentMarkScript.MarkKind.CASING, casing_position, bullet.direction)
+	_spawn_weapon_effect(WeaponEffectScript.EffectKind.CASING, casing_position, bullet.direction)
 	character_visual.play_one_shot("shoot", 0.18)
 	if not infinite_ammo:
 		ammo -= 1
@@ -198,9 +197,14 @@ func _spawn_weapon_effect(kind: int, at: Vector2, direction: Vector2) -> void:
 	effect.travel_direction = direction
 	effect.global_position = at
 	if kind == WeaponEffectScript.EffectKind.CASING:
-		effect.velocity = Vector2(-direction.y, direction.x) * 85.0 + Vector2(0.0, -35.0)
-		effect.lifetime = 0.42
+		effect.velocity = direction.rotated(PI * 0.5) * 82.0 - direction * 12.0 + Vector2(0.0, -18.0)
+		effect.lifetime = 0.68
+		effect.casing_landed.connect(_on_casing_landed)
 	get_tree().current_scene.add_child(effect)
+
+func _on_casing_landed(at: Vector2) -> void:
+	var orientation := Vector2.RIGHT.rotated(randf() * TAU)
+	_add_permanent_mark(PersistentMarkScript.MarkKind.CASING, at, orientation)
 
 ## Plays a positional procedural sound through the level audio manager.
 func _play_sound(sound_name: String, volume_db: float = 0.0) -> void:
