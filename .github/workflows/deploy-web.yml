@@ -97,7 +97,7 @@ jobs:
           versioned_html = build / ("index-" + version + ".html")
           html_path.write_text(html, encoding="utf-8")
           html_path.rename(versioned_html)
-          (build / "build-version.txt").write_text(version + "\\n", encoding="utf-8")
+          (build / "build-version.txt").write_text(version + "\n", encoding="utf-8")
 
           # Keep the root launcher stable. It fetches the current build id with
           # a unique URL and no-store, so even a cached launcher finds each new deploy.
