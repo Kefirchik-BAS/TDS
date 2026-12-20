@@ -13,12 +13,14 @@ var elapsed_time := 0.0
 var kill_count := 0
 var _solid_rects: Array[Rect2] = []
 var _prop_rects: Array[Rect2] = []
+var audio_manager: Node
 
 func _ready() -> void:
 	_build_arena()
-	var audio_manager := Node.new()
+	audio_manager = Node.new()
 	audio_manager.name = "AudioManager"
 	audio_manager.set_script(load("res://scripts/audio_manager.gd"))
+	audio_manager.add_to_group("audio_manager")
 	add_child(audio_manager)
 	var persistent_effects := Node2D.new()
 	persistent_effects.name = "PersistentEffects"
@@ -265,3 +267,8 @@ func _on_player_died() -> void:
 func reset_session() -> void:
 	get_tree().paused = false
 	get_tree().reload_current_scene()
+
+## F7 playback check, deliberately independent of gameplay position.
+func play_audio_test() -> void:
+	if is_instance_valid(audio_manager):
+		audio_manager.play("gunshot", Vector2.ZERO, 0.0)
