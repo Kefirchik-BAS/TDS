@@ -50,6 +50,8 @@ func _physics_process(delta: float) -> void:
 	hit_flash = maxf(0.0, hit_flash - delta)
 	patrol_wait = maxf(0.0, patrol_wait - delta)
 	var can_see := _can_see_target()
+	if can_see and not alerted:
+		_play_sound("alert", -8.0)
 	if can_see:
 		alerted = true
 		last_known_position = target.global_position
@@ -59,6 +61,7 @@ func _physics_process(delta: float) -> void:
 		if search_timer <= 0.0 and global_position.distance_to(last_known_position) < 30.0:
 			alerted = false
 
+	velocity = Vector2.ZERO
 	var destination := global_position
 	if alerted:
 		destination = target.global_position if can_see else last_known_position
@@ -105,6 +108,7 @@ func take_damage(amount: int) -> void:
 	if amount <= 0 or health <= 0:
 		return
 	health = maxi(0, health - amount)
+	_play_sound("hit", -9.0)
 	hit_flash = 0.12
 	alerted = true
 	if is_instance_valid(target):
@@ -130,3 +134,8 @@ func _draw() -> void:
 	draw_rect(Rect2(Vector2(-bar_width * 0.5, -31), Vector2(bar_width * float(health) / float(max_health), 4)), Color("#d16b57"))
 	if alerted:
 		draw_circle(Vector2(0, -42), 4.0, Color("#f25b43"))
+
+func _play_sound(sound_name: String, volume_db: float = 0.0) -> void:
+	var audio := get_tree().get_first_node_in_group("audio_manager")
+	if audio != null:
+		audio.play(sound_name, global_position, volume_db)
