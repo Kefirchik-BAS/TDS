@@ -64,12 +64,26 @@ func _add_wall(at: Vector2, dimensions: Vector2) -> void:
 	wall.add_child(shape_node)
 	var visual := Polygon2D.new()
 	var half := dimensions * 0.5
+	var shadow := Polygon2D.new()
+	shadow.polygon = PackedVector2Array([Vector2(-half.x, -half.y), Vector2(half.x, -half.y), Vector2(half.x, half.y), Vector2(-half.x, half.y)])
+	shadow.position = Vector2(5, 7)
+	shadow.color = Color(0.015, 0.02, 0.018, 0.42)
+	wall.add_child(shadow)
 	visual.polygon = PackedVector2Array([
 		Vector2(-half.x, -half.y), Vector2(half.x, -half.y),
 		Vector2(half.x, half.y), Vector2(-half.x, half.y)
 	])
 	visual.color = Color("#58615b")
 	wall.add_child(visual)
+	var inset := Polygon2D.new()
+	inset.polygon = PackedVector2Array([Vector2(-half.x + 5, -half.y + 5), Vector2(half.x - 5, -half.y + 5), Vector2(half.x - 5, half.y - 5), Vector2(-half.x + 5, half.y - 5)])
+	inset.color = Color("#657066")
+	wall.add_child(inset)
+	var highlight := Line2D.new()
+	highlight.points = PackedVector2Array([Vector2(-half.x + 4, -half.y + 3), Vector2(half.x - 4, -half.y + 3)])
+	highlight.width = 2.0
+	highlight.default_color = Color("#a2a795", 0.65)
+	wall.add_child(highlight)
 	var edge := Line2D.new()
 	edge.points = PackedVector2Array([
 		Vector2(-half.x, -half.y), Vector2(half.x, -half.y),
