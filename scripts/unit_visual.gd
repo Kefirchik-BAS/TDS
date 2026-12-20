@@ -1,5 +1,5 @@
 extends Node2D
-## Temporary high-contrast top-down soldier artwork, designed to be replaced by sprite atlases.
+## Temporary overhead soldier silhouettes, aligned to the actor's actual facing.
 
 @export var is_enemy := false
 var moving := false
@@ -12,68 +12,78 @@ func _process(delta: float) -> void:
 	var actor := get_parent()
 	if actor is CharacterBody2D:
 		moving = actor.velocity.length_squared() > 25.0
+		var facing := Vector2.UP
+		if is_enemy and actor.get("facing") is Vector2:
+			facing = actor.get("facing")
+		elif not is_enemy:
+			facing = actor.get_global_mouse_position() - actor.global_position
+		if facing.length_squared() > 0.01:
+			global_rotation = facing.angle() + PI * 0.5
 	queue_redraw()
 
 func _draw() -> void:
-	var stride := sin(animation_time * (13.0 if moving else 2.2)) * (5.0 if moving else 0.7)
-	var body := Color("#a65d50") if is_enemy else Color("#687b62")
-	var vest := Color("#654c40") if is_enemy else Color("#3d5147")
-	var dark := Color("#252b28")
-	var cloth := Color("#303a35")
+	var stride := sin(animation_time * (13.0 if moving else 2.2)) * (4.0 if moving else 0.4)
+	var cloth := Color("#a65d50") if is_enemy else Color("#77836a")
+	var vest := Color("#654c40") if is_enemy else Color("#43564a")
+	var dark := Color("#202724")
+	var outline := Color("#111714")
 	if hit_flash > 0.0:
-		body = Color("#f0c4b0")
+		cloth = Color("#f0c4b0")
 		vest = Color("#d68a78")
 
-	# Ground shadow and boots.
-	_draw_ellipse(Vector2(-1, 5), Vector2(13, 19), Color(0.02, 0.025, 0.02, 0.42))
-	_draw_limb(Vector2(-5, 5), Vector2(-7 + stride, 15), dark, 6.0)
-	_draw_limb(Vector2(5, 5), Vector2(7 - stride, 15), dark, 6.0)
-	draw_line(Vector2(-7 + stride, 15), Vector2(-10 + stride, 17), Color("#a18b68"), 4.0)
-	draw_line(Vector2(7 - stride, 15), Vector2(10 - stride, 17), Color("#a18b68"), 4.0)
+	# Soft ground shadow, boots and separated legs.
+	_draw_ellipse(Vector2(1, 2), Vector2(12, 20), Color(0.01, 0.015, 0.012, 0.48))
+	_draw_limb(Vector2(-4, 5), Vector2(-5 - stride, 15), dark, 6.5)
+	_draw_limb(Vector2(4, 5), Vector2(5 + stride, 15), dark, 6.5)
+	draw_line(Vector2(-5 - stride, 15), Vector2(-7 - stride, 18), Color("#9b896d"), 4.0)
+	draw_line(Vector2(5 + stride, 15), Vector2(7 + stride, 18), Color("#9b896d"), 4.0)
 
-	# Arms move opposite to the legs.
-	_draw_limb(Vector2(-7, -5), Vector2(-12 - stride * 0.55, 5), body.darkened(0.12), 6.0)
-	_draw_limb(Vector2(7, -5), Vector2(12 + stride * 0.55, 5), body.darkened(0.12), 6.0)
-	draw_circle(Vector2(-12 - stride * 0.55, 5), 3.0, Color("#b49b79"))
-	draw_circle(Vector2(12 + stride * 0.55, 5), 3.0, Color("#b49b79"))
+	# Arms and gloves.
+	_draw_limb(Vector2(-7, -7), Vector2(-12, 1 + stride * 0.35), cloth.darkened(0.18), 6.0)
+	_draw_limb(Vector2(7, -7), Vector2(12, 1 - stride * 0.35), cloth.darkened(0.18), 6.0)
+	draw_circle(Vector2(-12, 1 + stride * 0.35), 3.2, Color("#b09a78"))
+	draw_circle(Vector2(12, 1 - stride * 0.35), 3.2, Color("#b09a78"))
 
-	# Torso, shoulder panels and tactical vest.
-	draw_set_transform(Vector2(0, -1.5 + sin(animation_time * 7.0) * (1.0 if moving else 0.25)), 0.0, Vector2.ONE)
-	draw_colored_polygon(PackedVector2Array([
-		Vector2(-8, -11), Vector2(-6, -15), Vector2(6, -15),
-		Vector2(8, -11), Vector2(7, 7), Vector2(-7, 7)
-	]), body)
-	draw_colored_polygon(PackedVector2Array([
-		Vector2(-6, -10), Vector2(-4, -13), Vector2(4, -13),
-		Vector2(6, -10), Vector2(5, 5), Vector2(-5, 5)
-	]), vest)
-	draw_rect(Rect2(-4, -8, 8, 3), Color("#8b7959"))
-	draw_rect(Rect2(-5, -2, 4, 5), Color("#29352f"))
-	draw_rect(Rect2(1, -2, 4, 5), Color("#29352f"))
-	draw_line(Vector2(0, -12), Vector2(0, 5), Color(0.75, 0.72, 0.61, 0.5), 1.0)
-	draw_set_transform(Vector2.ZERO)
+	# Torso with shoulder outline, vest panels and belt.
+	var torso := PackedVector2Array([
+		Vector2(-7, -13), Vector2(-5, -16), Vector2(5, -16),
+		Vector2(7, -13), Vector2(7, 6), Vector2(5, 9),
+		Vector2(-5, 9), Vector2(-7, 6)
+	])
+	draw_colored_polygon(torso, outline)
+	var inner := PackedVector2Array([
+		Vector2(-5.5, -12), Vector2(-4, -14), Vector2(4, -14),
+		Vector2(5.5, -12), Vector2(5.5, 5), Vector2(4, 7),
+		Vector2(-4, 7), Vector2(-5.5, 5)
+	])
+	draw_colored_polygon(inner, cloth)
+	draw_rect(Rect2(-5, -8, 10, 11), vest)
+	draw_rect(Rect2(-4, -7, 3, 5), vest.lightened(0.13))
+	draw_rect(Rect2(1, -7, 3, 5), vest.lightened(0.13))
+	draw_line(Vector2(-5, 2), Vector2(5, 2), Color("#b29b6d"), 2.0)
+	draw_line(Vector2(0, -13), Vector2(0, 7), Color(0.78, 0.74, 0.62, 0.42), 1.0)
 
-	# Head, helmet and headset.
-	draw_circle(Vector2(0, -17), 6.0, Color("#b99d7b"))
-	draw_circle(Vector2(0, -18), 6.5, Color("#343d37") if not is_enemy else Color("#493a34"))
-	draw_arc(Vector2(0, -18), 6.3, PI, TAU, 18, Color("#8c927d"), 1.5)
-	draw_line(Vector2(-6, -17), Vector2(-8, -14), Color("#252b28"), 2.0)
-	draw_circle(Vector2(5, -17), 1.4, Color("#c4b08a"))
+	# Headgear and face are kept distinct from the torso.
+	draw_circle(Vector2(0, -19), 6.0, outline)
+	draw_circle(Vector2(0, -19), 4.8, Color("#b99d7b"))
+	draw_arc(Vector2(0, -20), 6.2, PI, TAU, 20, Color("#8f9982"), 2.4)
+	draw_line(Vector2(-4, -17), Vector2(4, -17), Color("#665e4c"), 1.0)
 
-	# Rifle silhouette points along local +X (toward the aim direction).
-	draw_line(Vector2(7, -4), Vector2(25, -4), Color("#202522"), 4.5)
-	draw_line(Vector2(10, -4), Vector2(25, -4), Color("#9b9b80"), 1.5)
-	draw_rect(Rect2(12, -2, 4, 5), Color("#3d443b"))
-	draw_line(Vector2(22, -4), Vector2(27, -4), Color("#171c1a"), 2.0)
+	# Rifle lies on the soldier's forward axis instead of always pointing screen-right.
+	draw_line(Vector2(0, -8), Vector2(0, -31), outline, 5.0)
+	draw_line(Vector2(-1, -12), Vector2(-1, -29), Color("#8c9482"), 1.5)
+	draw_rect(Rect2(-2.2, -15, 4.4, 7), Color("#303a34"))
+	draw_line(Vector2(-3, -9), Vector2(3, -9), Color("#171d1a"), 2.0)
+	draw_circle(Vector2.ZERO, 1.5, Color("#d0b77d"))
 
 func _draw_limb(from: Vector2, to: Vector2, color: Color, width: float) -> void:
-	draw_line(from + Vector2(1, 1), to + Vector2(1, 1), Color(0.02, 0.02, 0.02, 0.35), width + 1.5)
+	draw_line(from + Vector2(1, 1), to + Vector2(1, 1), Color(0.02, 0.02, 0.02, 0.42), width + 1.5)
 	draw_line(from, to, color, width)
 	draw_circle(to, width * 0.48, color)
 
 func _draw_ellipse(center: Vector2, radius: Vector2, color: Color) -> void:
 	var points := PackedVector2Array()
-	for i in range(24):
-		var angle := TAU * float(i) / 24.0
+	for i in range(28):
+		var angle := TAU * float(i) / 28.0
 		points.append(center + Vector2(cos(angle) * radius.x, sin(angle) * radius.y))
 	draw_colored_polygon(points, color)
