@@ -31,6 +31,7 @@ var infinite_ammo := false
 var damage_multiplier := 1.0
 var character_visual: CharacterVisual
 var weapon_profile: WeaponProfile
+var footstep_timer := 0.0
 
 func _ready() -> void:
 	collision_layer = 1
@@ -71,6 +72,13 @@ func _physics_process(delta: float) -> void:
 	var is_running := Input.is_key_pressed(KEY_SHIFT)
 	velocity = input_vector * (RUN_SPEED if is_running else WALK_SPEED)
 	move_and_slide()
+	if input_vector.length_squared() > 0.01:
+		footstep_timer -= delta
+		if footstep_timer <= 0.0:
+			_play_sound("footstep", -13.0)
+			footstep_timer = 0.29 if is_running else 0.42
+	else:
+		footstep_timer = 0.08
 	look_at(get_global_mouse_position())
 	character_visual.global_position = global_position
 	character_visual.rotation = 0.0
@@ -110,6 +118,7 @@ func shoot() -> void:
 	if ammo <= 0 and not infinite_ammo:
 		start_reload()
 		return
+	_play_sound("gunshot", -3.0)
 	var bullet := BulletScript.new()
 	var facing_index: int = character_visual.current_direction
 	bullet.global_position = WeaponMountsScript.muzzle_world_position(global_position, facing_index, weapon_profile)
@@ -130,6 +139,7 @@ func start_reload() -> void:
 	if is_dead or is_reloading or ammo >= _magazine_capacity() or reserve_ammo <= 0:
 		return
 	is_reloading = true
+	_play_sound("reload", -5.0)
 	reload_timer = _reload_duration()
 	character_visual.play_state("reload", true)
 
@@ -162,6 +172,7 @@ func take_damage(amount: int) -> void:
 		return
 	health = maxi(0, health - amount)
 	invulnerability_timer = DAMAGE_INVULNERABILITY
+	_play_sound("hit", -4.0)
 	var effects := get_tree().get_first_node_in_group("persistent_effects")
 	if effects != null:
 		effects.add_mark(PersistentMarkScript.MarkKind.BLOOD, global_position, Vector2.UP, 0.65)
@@ -190,3 +201,9 @@ func _spawn_weapon_effect(kind: int, at: Vector2, direction: Vector2) -> void:
 		effect.velocity = Vector2(-direction.y, direction.x) * 85.0 + Vector2(0.0, -35.0)
 		effect.lifetime = 0.42
 	get_tree().current_scene.add_child(effect)
+
+## Plays a positional procedural sound through the level audio manager.
+func _play_sound(sound_name: String, volume_db: float = 0.0) -> void:
+	var audio := get_tree().get_first_node_in_group("audio_manager")
+	if audio != null:
+		audio.play(sound_name, global_position, volume_db)
