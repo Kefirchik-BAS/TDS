@@ -31,12 +31,12 @@ func _process(delta: float) -> void:
 		average_ms += sample
 	average_ms /= maxf(1.0, float(fps_samples.size()))
 	var elapsed: float = game.elapsed_time if is_instance_valid(game) else 0.0
-	status_label.text = "FPS %d  |  Frame %.2f ms (avg %.2f)  |  HP %d  |  Ammo %d/%d  |  Kills %d  |  %02d:%02d" % [
+	status_label.text = "BUILD AUDIO-TEST-1  |  FPS %d  |  Frame %.2f ms (avg %.2f)  |  HP %d  |  Ammo %d/%d  |  Kills %d  |  %02d:%02d" % [
 		fps, frame_ms, average_ms, player.health, player.ammo, player.reserve_ammo,
 		game.kill_count, int(elapsed) / 60, int(elapsed) % 60
 	]
 	if cheat_label:
-		cheat_label.text = "F1 — DEBUG MENU\nF2 — Heal\nF3 — Infinite ammo: %s\nF4 — Spawn target\nF5 — Restart\nF6 — Test explosion\nF11 — Fullscreen" % ("ON" if player.infinite_ammo else "OFF")
+		cheat_label.text = "F1 — DEBUG MENU\nF2 — Heal\nF3 — Infinite ammo: %s\nF4 — Spawn target\nF5 — Restart\nF6 — Test explosion\nF7 — Test sound\nF11 — Fullscreen" % ("ON" if player.infinite_ammo else "OFF")
 
 func _unhandled_input(event: InputEvent) -> void:
 	if not (event is InputEventKey and event.pressed and not event.echo):
@@ -63,6 +63,9 @@ func _unhandled_input(event: InputEvent) -> void:
 			var effects := get_tree().get_first_node_in_group("persistent_effects")
 			if effects != null:
 				effects.create_explosion(get_global_mouse_position(), 150.0, 100)
+		KEY_F7:
+			if is_instance_valid(game) and game.has_method("play_audio_test"):
+				game.play_audio_test()
 
 func _toggle_fullscreen() -> void:
 	var window := get_window()
