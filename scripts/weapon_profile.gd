@@ -17,7 +17,8 @@ func get_muzzle_offset(direction_index: int) -> Vector2:
 	return _get_vector(muzzle_offsets, direction_index, Vector2(43.0, 0.0))
 
 func get_casing_offset(direction_index: int) -> Vector2:
-	return _get_vector(casing_offsets, direction_index, Vector2(4.0, -5.0))
+	var forward := Vector2.RIGHT.rotated(float(posmod(direction_index, 32)) * TAU / 32.0)
+	return _get_vector(casing_offsets, direction_index, forward * 9.0 + forward.rotated(PI * 0.5) * 7.0)
 
 func get_muzzle_direction(direction_index: int) -> Vector2:
 	return _get_vector(muzzle_directions, direction_index, Vector2.RIGHT).normalized()
