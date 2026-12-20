@@ -61,6 +61,7 @@ jobs:
         run: |
           python3 - <<'PY'
           import os
+          import re
           from pathlib import Path
           build = Path("build")
           version = os.environ["GITHUB_SHA"][:12]
@@ -73,11 +74,28 @@ jobs:
           html = html.replace("index.js", "index-" + version + ".js")
           html = html.replace("index.wasm", "index-" + version + ".wasm")
           html = html.replace("index.pck", "index-" + version + ".pck")
-          html = html.replace('executable: "index"', 'executable: "index-' + version + '"')
+          # Godot emits compact JSON: "executable":"index" (no spaces).
+          # Match whitespace too, and update the executable base name used by the loader.
+          html, executable_count = re.subn(
+              r'("executable"\\s*:\\s*")index(")',
+              lambda match: match.group(1) + "index-" + version + match.group(2),
+              html,
+          )
+          if executable_count != 1:
+              raise SystemExit(f"Expected one Godot executable setting, found {executable_count}")
+          for suffix in (".js", ".wasm", ".pck"):
+              expected = build / ("index-" + version + suffix)
+              if not expected.is_file():
+                  raise SystemExit(f"Missing versioned asset: {expected}")
+          if f'"executable":"index-{version}"' not in html.replace(" ", ""):
+              raise SystemExit("Godot executable setting was not versioned in index.html")
+          if f"index-{version}.pck" not in html or f"index-{version}.wasm" not in html:
+              raise SystemExit("Versioned PCK/WASM references missing from index.html")
           html = html.replace("<title>Godot Engine</title>", "<title>Tactical Arena — " + version + "</title>")
           html_path.write_text(html, encoding="utf-8")
-          (build / "build-version.txt").write_text(version + "\n", encoding="utf-8")
+          (build / "build-version.txt").write_text(version + "\\n", encoding="utf-8")
           print("Published cache-busted build:", version)
+          print("Verified executable:", "index-" + version)
           print("Files:", *sorted(p.name for p in build.iterdir()))
           PY
 
