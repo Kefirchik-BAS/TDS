@@ -39,6 +39,24 @@ func _draw() -> void:
 			for i in range(3):
 				draw_circle(Vector2(-half.x+17+i*11,half.y-12),3,Color("#c19a4d"))
 			draw_line(Vector2(-half.x+7,-half.y+8),Vector2(half.x-7,-half.y+8),Color("#a3a18a"),2)
+		"container":
+			draw_rect(Rect2(-half,dimensions),Color("#354b4a"))
+			draw_rect(Rect2(Vector2(-half.x+5,-half.y+5),dimensions-Vector2(10,10)),Color("#526967"))
+			for i in range(1,7):
+				var x := -half.x + i*dimensions.x/7.0
+				draw_line(Vector2(x,-half.y+5),Vector2(x,half.y-5),Color("#263b39"),2)
+			draw_line(Vector2(-half.x+6,-half.y+9),Vector2(half.x-6,-half.y+9),Color("#9a9b80"),2)
+		"tank":
+			draw_circle(Vector2.ZERO,minf(half.x,half.y),Color("#313b38"))
+			draw_circle(Vector2.ZERO,minf(half.x,half.y)-5,Color("#68766d"))
+			draw_arc(Vector2.ZERO,minf(half.x,half.y)-8,0,TAU,32,Color("#a6aa96"),2)
+			draw_circle(Vector2.ZERO,9,Color("#394640"))
+			draw_line(Vector2(-8,-half.y+4),Vector2(8,-half.y+4),Color("#b2a77d"),2)
+		"pipe":
+			draw_rect(Rect2(-half,dimensions),Color("#252e2d"))
+			draw_rect(Rect2(Vector2(-half.x+3,-half.y+4),Vector2(dimensions.x-6,dimensions.y-8)),Color("#758079"))
+			draw_line(Vector2(-half.x+5,-half.y+7),Vector2(half.x-5,-half.y+7),Color("#c1bba0"),2)
+			draw_line(Vector2(-half.x+5,half.y-7),Vector2(half.x-5,half.y-7),Color("#303a36"),2)
 		"pallet":
 			draw_rect(Rect2(-half,dimensions),Color("#4b4030"))
 			for i in range(4):
