@@ -56,13 +56,15 @@ func _handle_impact(hit: Dictionary) -> void:
 
 	var hit_position: Vector2 = hit.get("position", global_position)
 	var hit_normal: Vector2 = hit.get("normal", -direction)
+	# Recess the small decal into the struck surface instead of hanging over its edge.
+	hit_position -= hit_normal.normalized() * 1.0
 	var organic := target != null and target.has_method("take_damage")
 	if organic:
 		target.call("take_damage", damage)
-		_add_mark(MarkScript.MarkKind.BLOOD, hit_position, hit_normal, 1.35)
+		_add_mark(MarkScript.MarkKind.BLOOD, hit_position, hit_normal, 0.55)
 		_spawn_impact(hit_position, true)
 	else:
-		_add_mark(MarkScript.MarkKind.BULLET, hit_position, hit_normal, 1.25)
+		_add_mark(MarkScript.MarkKind.BULLET, hit_position, hit_normal, 0.48)
 		_spawn_impact(hit_position, false)
 	_play_impact_sound(hit_position)
 	queue_free()
