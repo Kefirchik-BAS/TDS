@@ -10,7 +10,7 @@ var seed_value := 1
 
 func _ready() -> void:
 	z_index = 5 if kind == MarkKind.CASING else 2
-	rotation = surface_normal.angle() if kind == MarkKind.BULLET else 0.0
+	rotation = surface_normal.angle() if kind == MarkKind.BULLET or kind == MarkKind.CASING else 0.0
 	queue_redraw()
 
 func _draw() -> void:
@@ -57,6 +57,5 @@ func rng_radius(index: int) -> float:
 	return (0.9 + float((index * 37) % 18) / 30.0) * scale_factor * 30.0
 
 func _draw_casing() -> void:
-	draw_set_transform(Vector2.ZERO, rotation, Vector2.ONE)
-	draw_rounded_rect(Rect2(-Vector2(4.0, 1.5), Vector2(8.0, 3.0)), Color("#9b7739"), 1.2)
+	draw_rect(Rect2(-Vector2(4.0, 1.5), Vector2(8.0, 3.0)), Color("#9b7739"))
 	draw_line(Vector2(-2.0, -0.5), Vector2(2.0, -0.5), Color("#e0c47c"), 0.8)
