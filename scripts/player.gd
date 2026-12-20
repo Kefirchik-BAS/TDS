@@ -1,6 +1,8 @@
 extends CharacterBody2D
 ## Player movement, aiming, shooting, health and magazine management.
 
+signal died
+
 const BulletScript = preload("res://scripts/bullet.gd")
 const VisualScript = preload("res://scripts/character_visual.gd")
 const AssetLoader = preload("res://scripts/character_asset_loader.gd")
@@ -12,13 +14,17 @@ const WALK_SPEED := 160.0
 const RUN_SPEED := 255.0
 const MAGAZINE_SIZE := 24
 const RELOAD_SECONDS := 1.25
+const MAX_HEALTH := 100
+const DAMAGE_INVULNERABILITY := 0.55
 
-var health := 100
+var health := MAX_HEALTH
 var ammo := MAGAZINE_SIZE
 var reserve_ammo := 120
 var fire_cooldown := 0.0
 var reload_timer := 0.0
+var invulnerability_timer := 0.0
 var is_reloading := false
+var is_dead := false
 var infinite_ammo := false
 var damage_multiplier := 1.0
 var character_visual: CharacterVisual
@@ -51,6 +57,10 @@ func _ready() -> void:
 	queue_redraw()
 
 func _physics_process(delta: float) -> void:
+	if is_dead:
+		velocity = Vector2.ZERO
+		return
+	invulnerability_timer = maxf(0.0, invulnerability_timer - delta)
 	var input_vector := Input.get_vector("move_left", "move_right", "move_up", "move_down")
 	var is_running := Input.is_key_pressed(KEY_SHIFT)
 	velocity = input_vector * (RUN_SPEED if is_running else WALK_SPEED)
@@ -84,8 +94,13 @@ func _physics_process(delta: float) -> void:
 	if Input.is_action_pressed("shoot") and fire_cooldown <= 0.0 and not is_reloading:
 		shoot()
 
+func is_alive() -> bool:
+	return not is_dead
+
 ## Fires one projectile from the weapon muzzle.
 func shoot() -> void:
+	if is_dead:
+		return
 	if ammo <= 0 and not infinite_ammo:
 		start_reload()
 		return
@@ -106,7 +121,7 @@ func shoot() -> void:
 
 ## Starts a magazine reload if reserve ammunition is available.
 func start_reload() -> void:
-	if is_reloading or ammo >= _magazine_capacity() or reserve_ammo <= 0:
+	if is_dead or is_reloading or ammo >= _magazine_capacity() or reserve_ammo <= 0:
 		return
 	is_reloading = true
 	reload_timer = _reload_duration()
@@ -132,11 +147,20 @@ func _reload_duration() -> float:
 
 ## Restores health for debug testing.
 func heal(amount: int = 100) -> void:
-	health = mini(100, health + amount)
+	if not is_dead:
+		health = mini(MAX_HEALTH, health + amount)
 
+## Applies damage with a short grace period to prevent contact damage every frame.
 func take_damage(amount: int) -> void:
+	if is_dead or amount <= 0 or invulnerability_timer > 0.0:
+		return
 	health = maxi(0, health - amount)
+	invulnerability_timer = DAMAGE_INVULNERABILITY
 	character_visual.play_hit()
+	if health == 0:
+		is_dead = true
+		velocity = Vector2.ZERO
+		died.emit()
 
 func _draw() -> void:
 	if character_visual != null and not character_visual.layers.is_empty():
