@@ -12,6 +12,7 @@ var attack_cooldown := 0.0
 var hit_flash := 0.0
 
 func _ready() -> void:
+	add_to_group("enemies")
 	collision_layer = 2
 	collision_mask = 1
 	var collision := CollisionShape2D.new()
