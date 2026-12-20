@@ -122,6 +122,7 @@ func shoot() -> void:
 	var facing_index: int = character_visual.current_direction
 	bullet.global_position = WeaponMountsScript.muzzle_world_position(global_position, facing_index, weapon_profile)
 	bullet.direction = weapon_profile.get_muzzle_direction(facing_index)
+	bullet.shooter = self
 	bullet.speed = weapon_profile.bullet_speed
 	bullet.damage = int(float(weapon_profile.bullet_damage) * damage_multiplier)
 	get_tree().current_scene.add_child(bullet)
@@ -195,12 +196,12 @@ func _spawn_weapon_effect(kind: int, at: Vector2, direction: Vector2) -> void:
 	var effect := WeaponEffectScript.new()
 	effect.kind = kind
 	effect.travel_direction = direction
-	effect.global_position = at
 	if kind == WeaponEffectScript.EffectKind.CASING:
 		effect.velocity = direction.rotated(PI * 0.5) * 82.0 - direction * 12.0 + Vector2(0.0, -18.0)
 		effect.lifetime = 0.68
 		effect.casing_landed.connect(_on_casing_landed)
 	get_tree().current_scene.add_child(effect)
+	effect.global_position = at
 
 func _on_casing_landed(at: Vector2) -> void:
 	var orientation := Vector2.RIGHT.rotated(randf() * TAU)
