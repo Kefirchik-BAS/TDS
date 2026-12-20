@@ -14,7 +14,7 @@ func add_mark(kind: int, at: Vector2, normal: Vector2 = Vector2.UP, size: float 
 	mark.seed_value = int(absf(at.x * 17.0 + at.y * 31.0)) + get_child_count() * 7919
 	mark.top_level = true
 	mark.z_as_relative = false
-	mark.z_index = 45
+	mark.z_index = 0
 	add_child(mark)
 	mark.global_position = at
 	return mark
