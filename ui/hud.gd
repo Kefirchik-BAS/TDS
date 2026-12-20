@@ -91,7 +91,7 @@ func _build_ui() -> void:
 	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(root)
 	status_label = Label.new()
-	status_label.set_anchors_preset(Control.PRESET_TOP_LEFT)
+	status_label.set_anchors_preset(Control.PRESET_TOP_WIDE)
 	status_label.offset_left = 18
 	status_label.offset_top = 14
 	status_label.offset_right = -18
