@@ -157,6 +157,9 @@ func take_damage(amount: int) -> void:
 		return
 	health = maxi(0, health - amount)
 	invulnerability_timer = DAMAGE_INVULNERABILITY
+	var effects := get_tree().get_first_node_in_group("persistent_effects")
+	if effects != null:
+		effects.add_mark(PersistentMarkScript.MarkKind.BLOOD, global_position, Vector2.UP, 0.65)
 	character_visual.play_hit()
 	if health == 0:
 		is_dead = true
