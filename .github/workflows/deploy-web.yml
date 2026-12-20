@@ -92,10 +92,52 @@ jobs:
           if f"index-{version}.pck" not in html or f"index-{version}.wasm" not in html:
               raise SystemExit("Versioned PCK/WASM references missing from index.html")
           html = html.replace("<title>Godot Engine</title>", "<title>Tactical Arena — " + version + "</title>")
+          if f'src="index-{version}.js"' not in html:
+              raise SystemExit("Versioned Godot loader script is missing from index.html")
+          versioned_html = build / ("index-" + version + ".html")
           html_path.write_text(html, encoding="utf-8")
-          (build / "build-version.txt").write_text(version + "\n", encoding="utf-8")
-          print("Published cache-busted build:", version)
+          html_path.rename(versioned_html)
+          (build / "build-version.txt").write_text(version + "\\n", encoding="utf-8")
+
+          # Keep the root launcher stable. It fetches the current build id with
+          # a unique URL and no-store, so even a cached launcher finds each new deploy.
+          launcher = """<!doctype html>
+          <html lang="en">
+          <head>
+            <meta charset="utf-8">
+            <meta name="viewport" content="width=device-width, initial-scale=1">
+            <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+            <title>Tactical Arena</title>
+            <style>
+              html,body{margin:0;width:100%;height:100%;background:#101512;color:#d9dfd4;font:16px system-ui,sans-serif}
+              body{display:grid;place-items:center}
+              #status{padding:24px;text-align:center}
+            </style>
+          </head>
+          <body>
+            <div id="status">Loading the latest game build…</div>
+            <script>
+              (async function () {
+                const status = document.getElementById("status");
+                try {
+                  const response = await fetch("./build-version.txt?refresh=" + Date.now(), {cache: "no-store"});
+                  if (!response.ok) throw new Error("Build version request failed: " + response.status);
+                  const version = (await response.text()).trim();
+                  if (!/^[a-f0-9]{12}$/.test(version)) throw new Error("Invalid build version: " + version);
+                  window.location.replace("./index-" + version + ".html");
+                } catch (error) {
+                  console.error(error);
+                  status.textContent = "Could not load the latest game build. Please try again shortly.";
+                }
+              })();
+            </script>
+          </body>
+          </html>
+          """
+          (build / "index.html").write_text(launcher, encoding="utf-8")
+          print("Published versioned game:", versioned_html.name)
           print("Verified executable:", "index-" + version)
+          print("Stable launcher reads build-version.txt with cache disabled.")
           print("Files:", *sorted(p.name for p in build.iterdir()))
           PY
 
