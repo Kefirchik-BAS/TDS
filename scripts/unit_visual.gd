@@ -25,7 +25,7 @@ func _draw() -> void:
 		vest = Color("#d68a78")
 
 	# Ground shadow and boots.
-	draw_ellipse(Vector2(-1, 5), Vector2(13, 19), Color(0.02, 0.025, 0.02, 0.42))
+	_draw_ellipse(Vector2(-1, 5), Vector2(13, 19), Color(0.02, 0.025, 0.02, 0.42))
 	_draw_limb(Vector2(-5, 5), Vector2(-7 + stride, 15), dark, 6.0)
 	_draw_limb(Vector2(5, 5), Vector2(7 - stride, 15), dark, 6.0)
 	draw_line(Vector2(-7 + stride, 15), Vector2(-10 + stride, 17), Color("#a18b68"), 4.0)
