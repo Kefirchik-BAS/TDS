@@ -12,6 +12,10 @@ var kill_count := 0
 
 func _ready() -> void:
 	_build_arena()
+	var persistent_effects := Node2D.new()
+	persistent_effects.name = "PersistentEffects"
+	persistent_effects.set_script(load("res://scripts/persistent_effects.gd"))
+	add_child(persistent_effects)
 	_spawn_player()
 	_spawn_initial_enemies()
 	hud = HudScript.new()
