@@ -10,6 +10,8 @@ var lifetime := 1.15
 var previous_position := Vector2.ZERO
 
 func _ready() -> void:
+	if direction.length_squared() > 0.001:
+		rotation = direction.angle()
 	collision_layer = 4
 	collision_mask = 3
 	previous_position = global_position
@@ -36,6 +38,7 @@ func _on_body_entered(body: Node2D) -> void:
 	else:
 		_add_mark(MarkScript.MarkKind.BULLET, global_position, -direction, 1.0)
 		_spawn_impact(global_position, false)
+		_play_impact_sound(global_position)
 	queue_free()
 
 func _on_area_entered(area: Area2D) -> void:
@@ -43,6 +46,7 @@ func _on_area_entered(area: Area2D) -> void:
 		area.take_damage(damage)
 		_add_mark(MarkScript.MarkKind.BLOOD, area.global_position, -direction, 0.8)
 		_spawn_impact(area.global_position, true)
+		_play_impact_sound(area.global_position)
 	queue_free()
 
 func _add_mark(kind: int, at: Vector2, normal: Vector2, size: float) -> void:
@@ -59,3 +63,8 @@ func _spawn_impact(at: Vector2, organic: bool) -> void:
 func _draw() -> void:
 	draw_line(Vector2(-12,0),Vector2(2,0),Color(1.0,0.72,0.25,0.55),2.0)
 	draw_circle(Vector2.ZERO,2.7,Color("#fff0b0"))
+
+func _play_impact_sound(at: Vector2) -> void:
+	var audio := get_tree().get_first_node_in_group("audio_manager")
+	if audio != null:
+		audio.play("impact", at, -7.0)
