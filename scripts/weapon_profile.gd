@@ -14,7 +14,7 @@ class_name WeaponProfile
 @export var muzzle_directions: Array[Vector2] = []
 
 func get_muzzle_offset(direction_index: int) -> Vector2:
-	return _get_vector(muzzle_offsets, direction_index, Vector2(22.0, 0.0))
+	return _get_vector(muzzle_offsets, direction_index, Vector2(43.0, 0.0))
 
 func get_casing_offset(direction_index: int) -> Vector2:
 	return _get_vector(casing_offsets, direction_index, Vector2(4.0, -5.0))
