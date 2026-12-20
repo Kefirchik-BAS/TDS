@@ -1,17 +1,26 @@
 extends CharacterBody2D
+## Guard AI: patrol route, directional vision cone, wall occlusion and pursuit.
 
 const UnitVisualScript = preload("res://scripts/unit_visual.gd")
-## Simple training target: follows the player and can be eliminated by bullets.
-
 signal defeated
 
 var target: Node2D
 var health := 75
 var max_health := 75
-var move_speed := 72.0
+var move_speed := 68.0
 var attack_distance := 34.0
 var attack_cooldown := 0.0
 var hit_flash := 0.0
+var patrol_points: Array[Vector2] = []
+var patrol_index := 0
+var vision_range := 430.0
+var vision_fov := deg_to_rad(112.0)
+var facing := Vector2.LEFT
+var alerted := false
+var last_known_position := Vector2.ZERO
+var search_timer := 0.0
+var patrol_wait := 0.0
+var guard_name := "SECURITY"
 
 func _ready() -> void:
 	add_to_group("enemies")
@@ -27,33 +36,80 @@ func _ready() -> void:
 	unit_visual.set_script(UnitVisualScript)
 	unit_visual.set("is_enemy", true)
 	add_child(unit_visual)
+	if patrol_points.is_empty():
+		patrol_points = [global_position + Vector2(-90, 0), global_position + Vector2(90, 0)]
+	last_known_position = global_position
 	queue_redraw()
 
 func _physics_process(delta: float) -> void:
 	if not is_instance_valid(target) or (target.has_method("is_alive") and not target.is_alive()):
 		velocity = Vector2.ZERO
 		return
-	var offset: Vector2 = target.global_position - global_position
-	if offset.length() > attack_distance:
-		velocity = offset.normalized() * move_speed
-	else:
-		velocity = Vector2.ZERO
-	move_and_slide()
+
 	attack_cooldown = maxf(0.0, attack_cooldown - delta)
 	hit_flash = maxf(0.0, hit_flash - delta)
-	if offset.length() <= attack_distance and attack_cooldown <= 0.0:
-		if target.has_method("take_damage"):
-			target.take_damage(8)
-		attack_cooldown = 0.8
-	look_at(target.global_position)
+	patrol_wait = maxf(0.0, patrol_wait - delta)
+	var can_see := _can_see_target()
+	if can_see:
+		alerted = true
+		last_known_position = target.global_position
+		search_timer = 4.5
+	elif alerted:
+		search_timer -= delta
+		if search_timer <= 0.0 and global_position.distance_to(last_known_position) < 30.0:
+			alerted = false
+
+	var destination := global_position
+	if alerted:
+		destination = target.global_position if can_see else last_known_position
+		if global_position.distance_to(destination) > attack_distance:
+			velocity = global_position.direction_to(destination) * move_speed * 1.18
+		else:
+			velocity = Vector2.ZERO
+		if can_see and global_position.distance_to(target.global_position) <= attack_distance and attack_cooldown <= 0.0:
+			if target.has_method("take_damage"):
+				target.take_damage(8)
+			attack_cooldown = 0.85
+	else:
+		if patrol_wait <= 0.0 and patrol_points.size() > 0:
+			destination = patrol_points[patrol_index]
+			if global_position.distance_to(destination) < 12.0:
+				patrol_index = (patrol_index + 1) % patrol_points.size()
+				patrol_wait = 0.65
+			else:
+				velocity = global_position.direction_to(destination) * move_speed * 0.62
+		else:
+			velocity = Vector2.ZERO
+
+	if velocity.length_squared() > 4.0:
+		facing = velocity.normalized()
+	elif can_see:
+		facing = global_position.direction_to(target.global_position)
+	move_and_slide()
 	queue_redraw()
 
-## Applies incoming projectile damage and removes defeated targets.
+func _can_see_target() -> bool:
+	var offset := target.global_position - global_position
+	if offset.length() > vision_range:
+		return false
+	var direction := offset.normalized()
+	if facing.length_squared() > 0.01 and absf(facing.angle_to(direction)) > vision_fov * 0.5:
+		return false
+	var query := PhysicsRayQueryParameters2D.create(global_position, target.global_position)
+	query.collision_mask = 1
+	query.exclude = [get_rid()]
+	var hit := get_world_2d().direct_space_state.intersect_ray(query)
+	return hit.is_empty() or hit.get("collider") == target
+
 func take_damage(amount: int) -> void:
 	if amount <= 0 or health <= 0:
 		return
 	health = maxi(0, health - amount)
-	hit_flash = 0.09
+	hit_flash = 0.12
+	alerted = true
+	if is_instance_valid(target):
+		last_known_position = target.global_position
+		search_timer = 5.0
 	if health == 0:
 		defeated.emit()
 		queue_free()
@@ -61,7 +117,16 @@ func take_damage(amount: int) -> void:
 		queue_redraw()
 
 func _draw() -> void:
+	var range_color := Color(0.95, 0.68, 0.22, 0.10) if not alerted else Color(0.95, 0.18, 0.12, 0.14)
+	var points := PackedVector2Array([Vector2.ZERO])
+	for i in range(25):
+		var angle := -vision_fov * 0.5 + vision_fov * float(i) / 24.0
+		points.append(facing.rotated(angle) * vision_range)
+	draw_colored_polygon(points, range_color)
+	draw_arc(Vector2.ZERO, vision_range, facing.angle() - vision_fov * 0.5, facing.angle() + vision_fov * 0.5, 28, Color(0.96, 0.68, 0.25, 0.22) if not alerted else Color(1.0, 0.25, 0.16, 0.34), 1.2)
 	var bar_width := 38.0
-	draw_rect(Rect2(Vector2(-bar_width * 0.5 - 1, -31), Vector2(bar_width + 2, 6)), Color("#171c19"))
-	draw_rect(Rect2(Vector2(-bar_width * 0.5, -30), Vector2(bar_width, 4)), Color("#49332e"))
-	draw_rect(Rect2(Vector2(-bar_width * 0.5, -30), Vector2(bar_width * float(health) / float(max_health), 4)), Color("#d16b57"))
+	draw_rect(Rect2(Vector2(-bar_width * 0.5 - 1, -32), Vector2(bar_width + 2, 6)), Color("#171c19"))
+	draw_rect(Rect2(Vector2(-bar_width * 0.5, -31), Vector2(bar_width, 4)), Color("#49332e"))
+	draw_rect(Rect2(Vector2(-bar_width * 0.5, -31), Vector2(bar_width * float(health) / float(max_health), 4)), Color("#d16b57"))
+	if alerted:
+		draw_circle(Vector2(0, -42), 4.0, Color("#f25b43"))
