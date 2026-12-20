@@ -196,7 +196,7 @@ func _draw() -> void:
 func _add_permanent_mark(kind: int, at: Vector2, direction: Vector2) -> void:
 	var managers := get_tree().get_nodes_in_group("persistent_effects")
 	if not managers.is_empty():
-		managers[0].add_mark(kind, at, direction, 1.0)
+		managers[0].add_mark(kind, at, direction, 0.72)
 
 ## Spawns temporary muzzle flash geometry until final VFX sprite sheets are supplied.
 func _spawn_weapon_effect(kind: int, at: Vector2, direction: Vector2) -> void:
@@ -204,8 +204,9 @@ func _spawn_weapon_effect(kind: int, at: Vector2, direction: Vector2) -> void:
 	effect.kind = kind
 	effect.travel_direction = direction
 	if kind == WeaponEffectScript.EffectKind.CASING:
-		effect.velocity = direction.rotated(PI * 0.5) * 82.0 - direction * 12.0 + Vector2(0.0, -18.0)
-		effect.lifetime = 0.68
+		effect.velocity = direction.rotated(PI * 0.5) * 145.0 + direction * 18.0 + Vector2(0.0, -42.0)
+		effect.gravity = Vector2(0.0, 310.0)
+		effect.lifetime = 0.52
 		effect.casing_landed.connect(_on_casing_landed)
 	get_tree().current_scene.add_child(effect)
 	effect.global_position = at
