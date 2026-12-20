@@ -113,7 +113,7 @@ func shoot() -> void:
 	get_tree().current_scene.add_child(bullet)
 	_spawn_weapon_effect(WeaponEffectScript.EffectKind.MUZZLE, bullet.global_position, bullet.direction)
 	var casing_position := WeaponMountsScript.casing_world_position(global_position, facing_index, weapon_profile)
-	_spawn_weapon_effect(WeaponEffectScript.EffectKind.CASING, casing_position, bullet.direction)
+	_add_permanent_mark(3, casing_position, bullet.direction)
 	character_visual.play_one_shot("shoot", 0.18)
 	if not infinite_ammo:
 		ammo -= 1
@@ -173,7 +173,13 @@ func _draw() -> void:
 	draw_line(Vector2(5, 0), Vector2(27, 0), Color("#252a28"), 7.0)
 	draw_line(Vector2(5, 0), Vector2(27, 0), Color("#727b73"), 3.0)
 
-## Spawns temporary geometry effects until final VFX sprite sheets are supplied.
+## Adds a permanent spent casing to the current level.
+func _add_permanent_mark(kind: int, at: Vector2, direction: Vector2) -> void:
+	var managers := get_tree().get_nodes_in_group("persistent_effects")
+	if not managers.is_empty():
+		managers[0].add_mark(kind, at, direction, 1.0)
+
+## Spawns temporary muzzle flash geometry until final VFX sprite sheets are supplied.
 func _spawn_weapon_effect(kind: int, at: Vector2, direction: Vector2) -> void:
 	var effect := WeaponEffectScript.new()
 	effect.kind = kind
