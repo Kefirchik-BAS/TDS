@@ -9,6 +9,7 @@ const AssetLoader = preload("res://scripts/character_asset_loader.gd")
 const WeaponProfileScript = preload("res://scripts/weapon_profile.gd")
 const WeaponMountsScript = preload("res://scripts/weapon_mounts.gd")
 const WeaponEffectScript = preload("res://scripts/weapon_effect.gd")
+const PersistentMarkScript = preload("res://scripts/persistent_mark.gd")
 const CHARACTER_MANIFEST := "res://assets/characters/operative/manifest.json"
 const WALK_SPEED := 160.0
 const RUN_SPEED := 255.0
@@ -113,7 +114,7 @@ func shoot() -> void:
 	get_tree().current_scene.add_child(bullet)
 	_spawn_weapon_effect(WeaponEffectScript.EffectKind.MUZZLE, bullet.global_position, bullet.direction)
 	var casing_position := WeaponMountsScript.casing_world_position(global_position, facing_index, weapon_profile)
-	_add_permanent_mark(3, casing_position, bullet.direction)
+	_add_permanent_mark(PersistentMarkScript.MarkKind.CASING, casing_position, bullet.direction)
 	character_visual.play_one_shot("shoot", 0.18)
 	if not infinite_ammo:
 		ammo -= 1
