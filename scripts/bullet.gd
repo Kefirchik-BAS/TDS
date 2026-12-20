@@ -8,7 +8,8 @@ var lifetime := 1.15
 
 func _ready() -> void:
 	collision_layer = 4
-	collision_mask = 2
+	# Enemies use layer 2; arena walls and the player use layer 1.
+	collision_mask = 3
 	var collision := CollisionShape2D.new()
 	var shape := CircleShape2D.new()
 	shape.radius = 3.0
