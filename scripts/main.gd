@@ -191,11 +191,6 @@ func _add_wall(at: Vector2, dimensions: Vector2) -> void:
 	top.polygon = PackedVector2Array([Vector2(-half.x+4,-half.y+4),Vector2(half.x-4,-half.y+4),Vector2(half.x-4,half.y-4),Vector2(-half.x+4,half.y-4)])
 	top.color = Color("#6d786e")
 	wall.add_child(top)
-	var edge := Line2D.new()
-	edge.points = PackedVector2Array([Vector2(-half.x,-half.y),Vector2(half.x,-half.y),Vector2(half.x,half.y),Vector2(-half.x,half.y),Vector2(-half.x,-half.y)])
-	edge.width = 3.0
-	edge.default_color = Color("#a0a391")
-	wall.add_child(edge)
 	add_child(wall)
 
 func _add_object(at: Vector2, kind: String, dimensions: Vector2) -> void:
