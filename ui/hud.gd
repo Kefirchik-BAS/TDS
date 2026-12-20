@@ -36,7 +36,7 @@ func _process(delta: float) -> void:
 		game.kill_count, int(elapsed) / 60, int(elapsed) % 60
 	]
 	if cheat_label:
-		cheat_label.text = "F1 — DEBUG MENU\nF2 — Heal\nF3 — Infinite ammo: %s\nF4 — Spawn target\nF5 — Restart" % ("ON" if player.infinite_ammo else "OFF")
+		cheat_label.text = "F1 — DEBUG MENU\nF2 — Heal\nF3 — Infinite ammo: %s\nF4 — Spawn target\nF5 — Restart\nF6 — Test explosion" % ("ON" if player.infinite_ammo else "OFF")
 
 func _unhandled_input(event: InputEvent) -> void:
 	if not (event is InputEventKey and event.pressed and not event.echo):
@@ -57,6 +57,10 @@ func _unhandled_input(event: InputEvent) -> void:
 			game.spawn_enemy(Vector2(randf_range(-480, 480), randf_range(-260, 260)))
 		KEY_F5:
 			_restart_game()
+		KEY_F6:
+			var effects := get_tree().get_first_node_in_group("persistent_effects")
+			if effects != null:
+				effects.create_explosion(get_global_mouse_position(), 150.0, 100)
 
 func _toggle_pause() -> void:
 	var should_pause := not get_tree().paused
