@@ -1,8 +1,9 @@
 extends Node2D
-## Draws a restrained floor grid to make movement and distance easier to read.
+## Subtle industrial concrete floor grid, scaled to the current map bounds.
+var map_half_size := Vector2(1600, 1100)
 
 func _draw() -> void:
-	for x in range(-600, 601, 40):
-		draw_line(Vector2(x, -340), Vector2(x, 340), Color(0.42, 0.48, 0.44, 0.12), 1.0)
-	for y in range(-320, 321, 40):
-		draw_line(Vector2(-620, y), Vector2(620, y), Color(0.42, 0.48, 0.44, 0.12), 1.0)
+	for x in range(-int(map_half_size.x), int(map_half_size.x)+1, 80):
+		draw_line(Vector2(x,-map_half_size.y),Vector2(x,map_half_size.y),Color(0.58,0.63,0.57,0.055),1.0)
+	for y in range(-int(map_half_size.y), int(map_half_size.y)+1, 80):
+		draw_line(Vector2(-map_half_size.x,y),Vector2(map_half_size.x,y),Color(0.58,0.63,0.57,0.055),1.0)
