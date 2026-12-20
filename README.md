@@ -37,6 +37,7 @@ A Godot 4 top-down shooter prototype.
 - Basic enemy targets that approach and damage the player at close range.
 - F1 debug panel and F2–F4 testing shortcuts.
 - Performance HUD: FPS, frame time, health, ammunition and session timer.
+- Procedural positional sound effects for rifle fire, impacts, footsteps, reloads, hits and enemy alerts (generated at runtime; no external audio downloads).
 
 ## Browser build
 
@@ -44,7 +45,7 @@ The Web export is built by GitHub Actions and published with GitHub Pages whenev
 
 ## Current limitations
 
-This is an early prototype. It does not yet include final realistic art, recorded weapon sounds, animations, advanced enemy navigation, weapon variety, save/settings systems, or automated gameplay tests. The enemy AI is intentionally simple and does not pathfind around cover.
+This is an early prototype. It does not yet include final realistic character art, recorded weapon samples, advanced enemy navigation, weapon variety, save/settings systems, or automated gameplay tests. Current character silhouettes and sound effects are temporary procedural placeholders. The enemy AI is intentionally simple and does not pathfind around cover.
 
 ## Project layout
 
