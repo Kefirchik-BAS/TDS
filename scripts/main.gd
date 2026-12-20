@@ -54,20 +54,24 @@ func _build_arena() -> void:
 	_add_wall(Vector2(-900, -320), Vector2(900, 28))
 	_add_wall(Vector2(-1350, -570), Vector2(28, 500))
 	_add_wall(Vector2(-450, -570), Vector2(28, 500))
-	_add_wall(Vector2(-1120, -820), Vector2(460, 28))
-	_add_wall(Vector2(-680, -820), Vector2(460, 28))
+	_add_wall(Vector2(-1190, -820), Vector2(320, 28))
+	_add_wall(Vector2(-610, -820), Vector2(320, 28))
 	_add_wall(Vector2(-900, -820), Vector2(28, 120))
 	_add_wall(Vector2(-900, -320), Vector2(28, 120))
+	_add_wall(Vector2(-1160, -320), Vector2(380, 28))
+	_add_wall(Vector2(-640, -320), Vector2(380, 28))
 
 	# Workshop and warehouse in the east.
 	_add_building(Vector2(850, -650), Vector2(780, 360), "MAINTENANCE")
 	_add_wall(Vector2(850, -830), Vector2(780, 24))
-	_add_wall(Vector2(850, -470), Vector2(780, 24))
+	_add_wall(Vector2(650, -470), Vector2(380, 24))
+	_add_wall(Vector2(1050, -470), Vector2(380, 24))
 	_add_wall(Vector2(460, -650), Vector2(24, 360))
 	_add_wall(Vector2(1240, -650), Vector2(24, 360))
 	_add_building(Vector2(1050, 380), Vector2(760, 500), "WAREHOUSE")
 	_add_wall(Vector2(1050, 130), Vector2(760, 24))
-	_add_wall(Vector2(1050, 630), Vector2(760, 24))
+	_add_wall(Vector2(850, 630), Vector2(360, 24))
+	_add_wall(Vector2(1250, 630), Vector2(360, 24))
 	_add_wall(Vector2(670, 380), Vector2(24, 500))
 	_add_wall(Vector2(1430, 380), Vector2(24, 500))
 
@@ -95,6 +99,12 @@ func _build_arena() -> void:
 		_add_object(p, "machine", Vector2(100, 70))
 	for p in [Vector2(700,-50), Vector2(820,-50), Vector2(940,-50), Vector2(-1450,800), Vector2(-1330,800), Vector2(-1210,800)]:
 		_add_object(p, "pallet", Vector2(86, 46))
+	for p in [Vector2(-150, -950), Vector2(50, -950), Vector2(250, -950), Vector2(-150, 1000), Vector2(50, 1000)]:
+		_add_object(p, "container", Vector2(170, 72))
+	for p in [Vector2(1450, -100), Vector2(1480, 0), Vector2(1450, 100), Vector2(-700, 980)]:
+		_add_object(p, "tank", Vector2(72, 72))
+	for p in [Vector2(500, 800), Vector2(650, 800), Vector2(800, 800), Vector2(-300, -100)]:
+		_add_object(p, "pipe", Vector2(120, 24))
 
 	_add_zone_label(Vector2(-900, -570), "A-01  /  PRODUCTION")
 	_add_zone_label(Vector2(850, -650), "B-02  /  MAINTENANCE")
