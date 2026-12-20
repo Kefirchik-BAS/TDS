@@ -36,7 +36,7 @@ func _process(delta: float) -> void:
 		game.kill_count, int(elapsed) / 60, int(elapsed) % 60
 	]
 	if cheat_label:
-		cheat_label.text = "F1 — DEBUG MENU\nF2 — Heal\nF3 — Infinite ammo: %s\nF4 — Spawn target\nF5 — Restart\nF6 — Test explosion" % ("ON" if player.infinite_ammo else "OFF")
+		cheat_label.text = "F1 — DEBUG MENU\nF2 — Heal\nF3 — Infinite ammo: %s\nF4 — Spawn target\nF5 — Restart\nF6 — Test explosion\nF11 — Fullscreen" % ("ON" if player.infinite_ammo else "OFF")
 
 func _unhandled_input(event: InputEvent) -> void:
 	if not (event is InputEventKey and event.pressed and not event.echo):
@@ -57,10 +57,16 @@ func _unhandled_input(event: InputEvent) -> void:
 			game.spawn_enemy(Vector2(randf_range(-480, 480), randf_range(-260, 260)))
 		KEY_F5:
 			_restart_game()
+		KEY_F11:
+			_toggle_fullscreen()
 		KEY_F6:
 			var effects := get_tree().get_first_node_in_group("persistent_effects")
 			if effects != null:
 				effects.create_explosion(get_global_mouse_position(), 150.0, 100)
+
+func _toggle_fullscreen() -> void:
+	var window := get_window()
+	window.mode = Window.MODE_WINDOWED if window.mode == Window.MODE_FULLSCREEN else Window.MODE_FULLSCREEN
 
 func _toggle_pause() -> void:
 	var should_pause := not get_tree().paused
@@ -85,7 +91,11 @@ func _build_ui() -> void:
 	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(root)
 	status_label = Label.new()
-	status_label.position = Vector2(16, 14)
+	status_label.set_anchors_preset(Control.PRESET_TOP_LEFT)
+	status_label.offset_left = 18
+	status_label.offset_top = 14
+	status_label.offset_right = -18
+	status_label.offset_bottom = 38
 	status_label.add_theme_font_size_override("font_size", 15)
 	status_label.add_theme_color_override("font_color", Color("#e6e5d8"))
 	status_label.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.8))
@@ -94,7 +104,9 @@ func _build_ui() -> void:
 	root.add_child(status_label)
 
 	cheat_panel = PanelContainer.new()
-	cheat_panel.position = Vector2(16, 48)
+	cheat_panel.set_anchors_preset(Control.PRESET_TOP_LEFT)
+	cheat_panel.offset_left = 18
+	cheat_panel.offset_top = 48
 	cheat_panel.custom_minimum_size = Vector2(245, 145)
 	cheat_panel.visible = false
 	root.add_child(cheat_panel)
@@ -105,8 +117,11 @@ func _build_ui() -> void:
 	cheat_panel.add_child(cheat_label)
 
 	var hint := Label.new()
-	hint.text = "WASD — move   |   Shift — run   |   Mouse — aim\nLMB — fire   |   R — reload   |   Esc — pause"
-	hint.position = Vector2(16, 680)
+	hint.text = "WASD — move   |   Shift — run   |   Mouse — aim\nLMB — fire   |   R — reload   |   Esc — pause   |   F11 — fullscreen"
+	hint.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
+	hint.offset_left = 18
+	hint.offset_top = -43
+	hint.offset_bottom = -12
 	hint.add_theme_font_size_override("font_size", 13)
 	hint.add_theme_color_override("font_color", Color("#d0d2c8"))
 	root.add_child(hint)
