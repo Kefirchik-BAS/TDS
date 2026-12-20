@@ -8,6 +8,7 @@ const HudScript = preload("res://ui/hud.gd")
 var player: CharacterBody2D
 var hud: CanvasLayer
 var elapsed_time := 0.0
+var kill_count := 0
 
 func _ready() -> void:
 	_build_arena()
@@ -76,11 +77,22 @@ func _add_wall(at: Vector2, dimensions: Vector2) -> void:
 	wall.add_child(edge)
 	add_child(wall)
 
-## Instantiates the controllable character.
+## Instantiates the controllable character and a camera clamped to arena bounds.
 func _spawn_player() -> void:
 	player = PlayerScript.new()
 	player.name = "Player"
 	player.position = Vector2(0, 210)
+	var camera := Camera2D.new()
+	camera.name = "PlayerCamera"
+	camera.enabled = true
+	camera.position_smoothing_enabled = true
+	camera.position_smoothing_speed = 8.0
+	camera.limit_left = -640
+	camera.limit_right = 640
+	camera.limit_top = -360
+	camera.limit_bottom = 360
+	player.add_child(camera)
+	player.died.connect(_on_player_died)
 	add_child(player)
 
 ## Places a small group of training targets.
@@ -93,8 +105,17 @@ func spawn_enemy(at: Vector2) -> void:
 	var enemy := EnemyScript.new()
 	enemy.position = at
 	enemy.target = player
+	enemy.defeated.connect(_on_enemy_defeated)
 	add_child(enemy)
+
+func _on_enemy_defeated() -> void:
+	kill_count += 1
+
+func _on_player_died() -> void:
+	if is_instance_valid(hud):
+		hud.show_game_over()
 
 ## Restarts the training session without changing project files.
 func reset_session() -> void:
+	get_tree().paused = false
 	get_tree().reload_current_scene()
