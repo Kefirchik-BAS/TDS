@@ -178,19 +178,12 @@ func _add_wall(at: Vector2, dimensions: Vector2) -> void:
 	shape_node.shape = shape
 	wall.add_child(shape_node)
 	var half := dimensions * 0.5
-	var shadow := Polygon2D.new()
-	shadow.polygon = PackedVector2Array([Vector2(-half.x,-half.y),Vector2(half.x,-half.y),Vector2(half.x,half.y),Vector2(-half.x,half.y)])
-	shadow.position = Vector2(7, 9)
-	shadow.color = Color(0.01,0.015,0.012,0.5)
-	wall.add_child(shadow)
+	# Flat, edge-to-edge wall faces: adjoining segments share one continuous color,
+	# so their corners do not show doubled outlines, inset gaps, or stacked shadows.
 	var body := Polygon2D.new()
-	body.polygon = shadow.polygon
-	body.color = Color("#58635c")
+	body.polygon = PackedVector2Array([Vector2(-half.x,-half.y),Vector2(half.x,-half.y),Vector2(half.x,half.y),Vector2(-half.x,half.y)])
+	body.color = Color("#657067")
 	wall.add_child(body)
-	var top := Polygon2D.new()
-	top.polygon = PackedVector2Array([Vector2(-half.x+4,-half.y+4),Vector2(half.x-4,-half.y+4),Vector2(half.x-4,half.y-4),Vector2(-half.x+4,half.y-4)])
-	top.color = Color("#6d786e")
-	wall.add_child(top)
 	add_child(wall)
 
 func _add_object(at: Vector2, kind: String, dimensions: Vector2) -> void:
