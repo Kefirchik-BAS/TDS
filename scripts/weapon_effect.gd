@@ -41,10 +41,11 @@ func _draw() -> void:
                 var angle := TAU * float(i) / 5.0 + elapsed * 9.0
                 draw_line(Vector2.RIGHT.rotated(angle) * 9.0, Vector2.RIGHT.rotated(angle) * 16.0, Color(1.0, 0.72, 0.28, fade), 1.6)
         EffectKind.CASING:
-            draw_rect(Rect2(-Vector2(4.5, 1.6) + Vector2(1.0, 1.0), Vector2(9.0, 3.2)), Color(0.02, 0.02, 0.01, 0.42 * fade))
-            draw_rect(Rect2(-Vector2(4.5, 1.6), Vector2(9.0, 3.2)), Color(0.72, 0.48, 0.15, fade))
-            draw_rect(Rect2(-Vector2(2.5, 0.7), Vector2(5.0, 1.4)), Color(0.96, 0.78, 0.36, fade))
-            draw_line(Vector2(-3.2, -0.8), Vector2(3.2, -0.8), Color(1.0, 0.9, 0.58, fade), 0.8)
+            draw_rect(Rect2(Vector2(-6.5, -2.5) + Vector2(1.2, 1.4), Vector2(13.0, 5.0)), Color(0.02, 0.02, 0.01, 0.48 * fade))
+            draw_rect(Rect2(Vector2(-6.5, -2.5), Vector2(13.0, 5.0)), Color(0.78, 0.52, 0.16, fade))
+            draw_rect(Rect2(Vector2(-3.5, -1.2), Vector2(7.5, 2.4)), Color(1.0, 0.82, 0.38, fade))
+            draw_line(Vector2(-5.0, -1.6), Vector2(4.8, -1.6), Color(1.0, 0.94, 0.66, fade), 1.0)
+            draw_circle(Vector2(-5.5, 0.0), 1.5, Color(0.38, 0.22, 0.07, fade))
         EffectKind.TRACER:
             draw_line(Vector2.ZERO, Vector2(26, 0), Color(1.0, 0.75, 0.3, fade), 3.0)
             draw_line(Vector2(0, -1), Vector2(24, -1), Color(1.0, 0.96, 0.72, fade), 1.0)
