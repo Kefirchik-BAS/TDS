@@ -21,3 +21,7 @@ WeaponMounts converts configured local offsets into positions relative to the ch
 
 ## Validation limits
 The Python validator checks manifest structure, referenced files, PNG dimensions and presence of alpha. It does not infer visual pivots, detect duplicated frames, or measure muzzle/ejection points. Those require real art and visual review.
+
+
+## Persistent combat marks
+The level creates one PersistentEffects manager. Spent casings, bullet impacts, blood stains and explosion scorch marks are procedural nodes without a lifetime; they remain until the current level is reloaded. Grenade and explosive weapon code should call PersistentEffects.create_explosion(world_position, radius, damage) to leave a scorch mark and apply radial damage. These placeholders can later be replaced by decal textures without changing the gameplay call sites.
