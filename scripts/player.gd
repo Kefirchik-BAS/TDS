@@ -10,6 +10,7 @@ const WeaponProfileScript = preload("res://scripts/weapon_profile.gd")
 const WeaponMountsScript = preload("res://scripts/weapon_mounts.gd")
 const WeaponEffectScript = preload("res://scripts/weapon_effect.gd")
 const PersistentMarkScript = preload("res://scripts/persistent_mark.gd")
+const UnitVisualScript = preload("res://scripts/unit_visual.gd")
 const CHARACTER_MANIFEST := "res://assets/characters/operative/manifest.json"
 const WALK_SPEED := 160.0
 const RUN_SPEED := 255.0
@@ -39,6 +40,10 @@ func _ready() -> void:
 	shape.radius = 13.0
 	collision.shape = shape
 	add_child(collision)
+	var unit_visual := Node2D.new()
+	unit_visual.name = "ProceduralSoldier"
+	unit_visual.set_script(UnitVisualScript)
+	add_child(unit_visual)
 	character_visual = VisualScript.new()
 	character_visual.name = "CharacterVisual"
 	character_visual.top_level = true
@@ -167,15 +172,7 @@ func take_damage(amount: int) -> void:
 		died.emit()
 
 func _draw() -> void:
-	if character_visual != null and not character_visual.layers.is_empty():
-		return
-	draw_circle(Vector2.ZERO, 15.0, Color("#26302e"))
-	draw_colored_polygon(PackedVector2Array([
-		Vector2(15, 0), Vector2(5, -11), Vector2(-10, -9),
-		Vector2(-14, 0), Vector2(-10, 9), Vector2(5, 11)
-	]), Color("#c4b99b"))
-	draw_line(Vector2(5, 0), Vector2(27, 0), Color("#252a28"), 7.0)
-	draw_line(Vector2(5, 0), Vector2(27, 0), Color("#727b73"), 3.0)
+	pass
 
 ## Adds a permanent spent casing to the current level.
 func _add_permanent_mark(kind: int, at: Vector2, direction: Vector2) -> void:
