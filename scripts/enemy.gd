@@ -1,4 +1,6 @@
 extends CharacterBody2D
+
+const UnitVisualScript = preload("res://scripts/unit_visual.gd")
 ## Simple training target: follows the player and can be eliminated by bullets.
 
 signal defeated
@@ -20,6 +22,11 @@ func _ready() -> void:
 	shape.radius = 13.0
 	collision.shape = shape
 	add_child(collision)
+	var unit_visual := Node2D.new()
+	unit_visual.name = "ProceduralEnemy"
+	unit_visual.set_script(UnitVisualScript)
+	unit_visual.set("is_enemy", true)
+	add_child(unit_visual)
 	queue_redraw()
 
 func _physics_process(delta: float) -> void:
@@ -54,13 +61,7 @@ func take_damage(amount: int) -> void:
 		queue_redraw()
 
 func _draw() -> void:
-	var body_color := Color("#e6b29a") if hit_flash > 0.0 else Color("#a65d50")
-	draw_circle(Vector2.ZERO, 14.0, Color("#3d2927"))
-	draw_colored_polygon(PackedVector2Array([
-		Vector2(13, 0), Vector2(5, -10), Vector2(-9, -9),
-		Vector2(-13, 0), Vector2(-9, 9), Vector2(5, 10)
-	]), body_color)
-	draw_circle(Vector2(2, 0), 4.0, Color("#e0c5a2"))
-	var bar_width := 34.0
-	draw_rect(Rect2(Vector2(-bar_width * 0.5, -25), Vector2(bar_width, 4)), Color("#211f1d"))
-	draw_rect(Rect2(Vector2(-bar_width * 0.5, -25), Vector2(bar_width * float(health) / float(max_health), 4)), Color("#bd6254"))
+	var bar_width := 38.0
+	draw_rect(Rect2(Vector2(-bar_width * 0.5 - 1, -31), Vector2(bar_width + 2, 6)), Color("#171c19"))
+	draw_rect(Rect2(Vector2(-bar_width * 0.5, -30), Vector2(bar_width, 4)), Color("#49332e"))
+	draw_rect(Rect2(Vector2(-bar_width * 0.5, -30), Vector2(bar_width * float(health) / float(max_health), 4)), Color("#d16b57"))
