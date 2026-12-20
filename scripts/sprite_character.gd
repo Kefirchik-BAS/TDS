@@ -9,6 +9,7 @@ var frame_index := 0
 var frame_clock := 0.0
 var state_lock := 0.0
 var is_enemy := false
+var facing_index := -1
 func _ready() -> void:
 	texture = SHEET
 	region_enabled = true
@@ -39,7 +40,14 @@ func set_state(next_state: String, lock_seconds: float = 0.0) -> void:
 func is_locked() -> bool:
 	return state_lock > 0.0
 func set_facing(direction: Vector2) -> void:
-	if direction.length_squared() > 0.001:
-		rotation = direction.angle() + PI * 0.5
+	if direction.length_squared() <= 0.001:
+		return
+	# Keep the sprite aligned to the same 32-step direction grid as aiming.
+	# Quantizing avoids tiny continuous-angle changes that look like weapon jitter.
+	var next_facing := int(round(fposmod(direction.angle(), TAU) / TAU * 32.0)) % 32
+	if next_facing == facing_index:
+		return
+	facing_index = next_facing
+	rotation = float(facing_index) * TAU / 32.0 + PI * 0.5
 func _update_region() -> void:
 	region_rect = Rect2(frame_index * CELL, int(ROWS.get(state, 0)) * CELL, CELL, CELL)
