@@ -74,10 +74,9 @@ jobs:
           html = html.replace("index.wasm", "index-" + version + ".wasm")
           html = html.replace("index.pck", "index-" + version + ".pck")
           html = html.replace('executable: "index"', 'executable: "index-' + version + '"')
-          html = html.replace('executable: \\'index\\'', 'executable: \\'index-' + version + '\\'')
           html = html.replace("<title>Godot Engine</title>", "<title>Tactical Arena — " + version + "</title>")
           html_path.write_text(html, encoding="utf-8")
-          (build / "build-version.txt").write_text(version + "\\n", encoding="utf-8")
+          (build / "build-version.txt").write_text(version + "\n", encoding="utf-8")
           print("Published cache-busted build:", version)
           print("Files:", *sorted(p.name for p in build.iterdir()))
           PY
