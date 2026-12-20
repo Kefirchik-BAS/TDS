@@ -9,11 +9,14 @@ func _ready() -> void:
 func add_mark(kind: int, at: Vector2, normal: Vector2 = Vector2.UP, size: float = 1.0) -> Node2D:
 	var mark := MarkScript.new()
 	mark.kind = kind
-	mark.global_position = at
 	mark.surface_normal = normal.normalized() if normal.length_squared() > 0.001 else Vector2.UP
 	mark.scale_factor = size
 	mark.seed_value = int(absf(at.x * 17.0 + at.y * 31.0)) + get_child_count() * 7919
+	mark.top_level = true
+	mark.z_as_relative = false
+	mark.z_index = 45
 	add_child(mark)
+	mark.global_position = at
 	return mark
 
 ## Explosion entry point for grenades and explosive weapons.

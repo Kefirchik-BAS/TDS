@@ -8,7 +8,8 @@ var scale_factor := 1.0
 var seed_value := 1
 
 func _ready() -> void:
-	z_index = 5 if kind == MarkKind.CASING else 2
+	z_index = 45
+	z_as_relative = false
 	rotation = surface_normal.angle() if kind == MarkKind.BULLET or kind == MarkKind.CASING else 0.0
 	queue_redraw()
 
@@ -20,7 +21,7 @@ func _draw() -> void:
 		MarkKind.CASING: _draw_casing()
 
 func _draw_bullet_mark() -> void:
-	var r := 4.8 * scale_factor
+	var r := 7.0 * scale_factor
 	draw_circle(Vector2.ZERO, r + 2.2, Color(0.55, 0.49, 0.38, 0.82))
 	draw_circle(Vector2.ZERO, r + 0.8, Color(0.12, 0.115, 0.095, 0.98))
 	draw_circle(Vector2.ZERO, r * 0.58, Color(0.018, 0.018, 0.016, 1.0))
@@ -32,14 +33,14 @@ func _draw_bullet_mark() -> void:
 func _draw_blood() -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = seed_value
-	var pool_radius := 8.0 * scale_factor
+	var pool_radius := 12.0 * scale_factor
 	draw_circle(Vector2(1.0, 1.5), pool_radius + 2.0, Color(0.025, 0.012, 0.012, 0.55))
 	draw_circle(Vector2.ZERO, pool_radius, Color(0.25, 0.012, 0.018, 0.88))
 	draw_circle(Vector2(-1.0, -1.0), pool_radius * 0.58, Color(0.48, 0.025, 0.028, 0.78))
 	for i in range(18):
 		var angle := rng.randf_range(0.0, TAU)
-		var dist := rng.randf_range(7.0, 24.0) * scale_factor
-		var radius := rng.randf_range(1.5, 4.0) * scale_factor
+		var dist := rng.randf_range(10.0, 34.0) * scale_factor
+		var radius := rng.randf_range(2.0, 5.0) * scale_factor
 		var point := Vector2.RIGHT.rotated(angle) * dist
 		var stretch := rng.randf_range(0.55, 1.0)
 		draw_set_transform(point, angle, Vector2(1.0, stretch))

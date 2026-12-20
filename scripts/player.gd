@@ -10,7 +10,7 @@ const WeaponProfileScript = preload("res://scripts/weapon_profile.gd")
 const WeaponMountsScript = preload("res://scripts/weapon_mounts.gd")
 const WeaponEffectScript = preload("res://scripts/weapon_effect.gd")
 const PersistentMarkScript = preload("res://scripts/persistent_mark.gd")
-const UnitVisualScript = preload("res://scripts/unit_visual.gd")
+const SpriteCharacterScript = preload("res://scripts/sprite_character.gd")
 const CHARACTER_MANIFEST := "res://assets/characters/operative/manifest.json"
 const WALK_SPEED := 160.0
 const RUN_SPEED := 255.0
@@ -30,6 +30,7 @@ var is_dead := false
 var infinite_ammo := false
 var damage_multiplier := 1.0
 var character_visual: CharacterVisual
+var sprite_visual: Node2D
 var weapon_profile: WeaponProfile
 var footstep_timer := 0.0
 
@@ -41,10 +42,9 @@ func _ready() -> void:
 	shape.radius = 13.0
 	collision.shape = shape
 	add_child(collision)
-	var unit_visual := Node2D.new()
-	unit_visual.name = "ProceduralSoldier"
-	unit_visual.set_script(UnitVisualScript)
-	add_child(unit_visual)
+	sprite_visual = SpriteCharacterScript.new()
+	sprite_visual.name = "PlayerSprite"
+	add_child(sprite_visual)
 	character_visual = VisualScript.new()
 	character_visual.name = "CharacterVisual"
 	character_visual.top_level = true
@@ -81,7 +81,12 @@ func _physics_process(delta: float) -> void:
 		footstep_timer = 0.08
 	character_visual.global_position = global_position
 	character_visual.rotation = 0.0
-	character_visual.set_facing_from_vector(get_global_mouse_position() - global_position)
+	var aim_direction := get_global_mouse_position() - global_position
+	character_visual.set_facing_from_vector(aim_direction)
+	sprite_visual.call("set_facing", aim_direction)
+	if not bool(sprite_visual.call("is_locked")):
+		var visual_state := "run" if input_vector.length_squared() > 0.01 and is_running else ("walk" if input_vector.length_squared() > 0.01 else "idle")
+		sprite_visual.call("set_state", visual_state)
 
 	# One-shot actions keep control of the pose until their lock expires.
 	if is_reloading:
@@ -130,6 +135,7 @@ func shoot() -> void:
 	var casing_position := WeaponMountsScript.casing_world_position(global_position, facing_index, weapon_profile)
 	_spawn_weapon_effect(WeaponEffectScript.EffectKind.CASING, casing_position, bullet.direction)
 	character_visual.play_one_shot("shoot", 0.18)
+	sprite_visual.call("set_state", "shoot", 0.18)
 	if not infinite_ammo:
 		ammo -= 1
 	fire_cooldown = weapon_profile.fire_interval
@@ -177,6 +183,7 @@ func take_damage(amount: int) -> void:
 	if effects != null:
 		effects.add_mark(PersistentMarkScript.MarkKind.BLOOD, global_position, Vector2.UP, 0.65)
 	character_visual.play_hit()
+	sprite_visual.call("set_state", "hit", 0.32)
 	if health == 0:
 		is_dead = true
 		velocity = Vector2.ZERO

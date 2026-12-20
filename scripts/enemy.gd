@@ -1,9 +1,10 @@
 extends CharacterBody2D
 ## Guard AI: patrol route, directional vision cone, wall occlusion and pursuit.
 
-const UnitVisualScript = preload("res://scripts/unit_visual.gd")
+const SpriteCharacterScript = preload("res://scripts/sprite_character.gd")
 signal defeated
 
+var sprite_visual: Node2D
 var target: Node2D
 var health := 75
 var max_health := 75
@@ -31,11 +32,10 @@ func _ready() -> void:
 	shape.radius = 13.0
 	collision.shape = shape
 	add_child(collision)
-	var unit_visual := Node2D.new()
-	unit_visual.name = "ProceduralEnemy"
-	unit_visual.set_script(UnitVisualScript)
-	unit_visual.set("is_enemy", true)
-	add_child(unit_visual)
+	sprite_visual = SpriteCharacterScript.new()
+	sprite_visual.name = "EnemySprite"
+	sprite_visual.set("is_enemy", true)
+	add_child(sprite_visual)
 	if patrol_points.is_empty():
 		patrol_points = [global_position + Vector2(-90, 0), global_position + Vector2(90, 0)]
 	last_known_position = global_position
@@ -89,6 +89,9 @@ func _physics_process(delta: float) -> void:
 	elif can_see:
 		facing = global_position.direction_to(target.global_position)
 	move_and_slide()
+	sprite_visual.call("set_facing", facing)
+	if not bool(sprite_visual.call("is_locked")):
+		sprite_visual.call("set_state", "run" if velocity.length_squared() > 4.0 else "idle")
 	queue_redraw()
 
 func _can_see_target() -> bool:
@@ -110,6 +113,7 @@ func take_damage(amount: int) -> void:
 	health = maxi(0, health - amount)
 	_play_sound("hit", -9.0)
 	hit_flash = 0.12
+	sprite_visual.call("set_state", "hit", 0.28)
 	alerted = true
 	if is_instance_valid(target):
 		last_known_position = target.global_position
