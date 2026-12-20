@@ -62,7 +62,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		KEY_F6:
 			var effects := get_tree().get_first_node_in_group("persistent_effects")
 			if effects != null:
-				effects.create_explosion(get_global_mouse_position(), 150.0, 100)
+				var camera := get_viewport().get_camera_2d()
+				if camera != null:
+					effects.create_explosion(camera.get_global_mouse_position(), 150.0, 100)
 		KEY_F7:
 			if is_instance_valid(game) and game.has_method("play_audio_test"):
 				game.play_audio_test()

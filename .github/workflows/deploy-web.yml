@@ -48,12 +48,22 @@ jobs:
 
       - name: Validate project scripts
         run: |
-          godot --headless --path . --editor --quit
+          set -o pipefail
+          godot --headless --path . --editor --quit 2>&1 | tee /tmp/godot-validation.log
+          if grep -E "SCRIPT ERROR:|Parse Error:|Compile Error:|Failed to load script" /tmp/godot-validation.log; then
+            echo "Godot reported script errors; refusing to publish."
+            exit 1
+          fi
 
       - name: Export Web build
         run: |
+          set -o pipefail
           mkdir -p build
-          godot --headless --verbose --path . --export-release "Web" build/index.html
+          godot --headless --verbose --path . --export-release "Web" build/index.html 2>&1 | tee /tmp/godot-export.log
+          if grep -E "SCRIPT ERROR:|Parse Error:|Compile Error:|Failed to load script" /tmp/godot-export.log; then
+            echo "Godot reported script errors during export; refusing to publish."
+            exit 1
+          fi
           test -s build/index.html
           find build -maxdepth 2 -type f -printf '%p %s bytes\n'
 

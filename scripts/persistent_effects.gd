@@ -26,7 +26,7 @@ func create_explosion(at: Vector2, radius: float = 150.0, damage: int = 100) -> 
 	for enemy in get_tree().get_nodes_in_group("enemies"):
 		if not is_instance_valid(enemy) or not enemy.has_method("take_damage"):
 			continue
-		var distance := enemy.global_position.distance_to(at)
+		var distance: float = enemy.global_position.distance_to(at)
 		if distance <= radius:
-			var falloff := 1.0 - 0.65 * (distance / maxf(radius, 1.0))
+			var falloff: float = 1.0 - 0.65 * (distance / maxf(radius, 1.0))
 			enemy.take_damage(maxi(1, int(float(damage) * falloff)))
