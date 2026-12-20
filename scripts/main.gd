@@ -1,10 +1,12 @@
 extends Node2D
-## Creates the test arena, player, enemies and debug HUD.
+## Industrial training compound with fixed guard posts and patrol routes.
 
 const PlayerScript = preload("res://scripts/player.gd")
 const EnemyScript = preload("res://scripts/enemy.gd")
 const HudScript = preload("res://ui/hud.gd")
+const FactoryObjectScript = preload("res://scripts/factory_object.gd")
 
+const MAP_HALF := Vector2(1600, 1100)
 var player: CharacterBody2D
 var hud: CanvasLayer
 var elapsed_time := 0.0
@@ -26,32 +28,128 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	elapsed_time += delta
 
-## Builds a bounded training arena and solid cover objects.
 func _build_arena() -> void:
 	var arena := Node2D.new()
-	arena.name = "Arena"
+	arena.name = "IndustrialPlant"
 	add_child(arena)
-	var background := ColorRect.new()
-	background.color = Color("#252d2b")
-	background.position = Vector2(-640, -360)
-	background.size = Vector2(1280, 720)
-	arena.add_child(background)
-
-	# Subtle floor grid for spatial orientation.
+	var floor := ColorRect.new()
+	floor.color = Color("#303a36")
+	floor.position = -MAP_HALF
+	floor.size = MAP_HALF * 2.0
+	arena.add_child(floor)
 	var grid := Node2D.new()
 	grid.set_script(load("res://scripts/arena_grid.gd"))
+	grid.set("map_half_size", MAP_HALF)
 	arena.add_child(grid)
+	_add_floor_details(arena)
 
-	_add_wall(Vector2(0, -350), Vector2(1280, 20))
-	_add_wall(Vector2(0, 350), Vector2(1280, 20))
-	_add_wall(Vector2(-630, 0), Vector2(20, 700))
-	_add_wall(Vector2(630, 0), Vector2(20, 700))
-	_add_wall(Vector2(-210, -95), Vector2(150, 34))
-	_add_wall(Vector2(120, -150), Vector2(42, 150))
-	_add_wall(Vector2(280, 125), Vector2(180, 38))
-	_add_wall(Vector2(-330, 185), Vector2(44, 125))
+	# Outer perimeter and industrial compound boundaries.
+	_add_wall(Vector2(0, -1080), Vector2(3200, 40))
+	_add_wall(Vector2(0, 1080), Vector2(3200, 40))
+	_add_wall(Vector2(-1580, 0), Vector2(40, 2160))
+	_add_wall(Vector2(1580, 0), Vector2(40, 2160))
 
-## Creates a static body with a matching collision shape.
+	# Main production hall — deliberately leave a wide loading entrance.
+	_add_building(Vector2(-900, -570), Vector2(900, 500), "ASSEMBLY HALL")
+	_add_wall(Vector2(-900, -320), Vector2(900, 28))
+	_add_wall(Vector2(-1350, -570), Vector2(28, 500))
+	_add_wall(Vector2(-450, -570), Vector2(28, 500))
+	_add_wall(Vector2(-1120, -820), Vector2(460, 28))
+	_add_wall(Vector2(-680, -820), Vector2(460, 28))
+	_add_wall(Vector2(-900, -820), Vector2(28, 120))
+	_add_wall(Vector2(-900, -320), Vector2(28, 120))
+
+	# Workshop and warehouse in the east.
+	_add_building(Vector2(850, -650), Vector2(780, 360), "MAINTENANCE")
+	_add_wall(Vector2(850, -830), Vector2(780, 24))
+	_add_wall(Vector2(850, -470), Vector2(780, 24))
+	_add_wall(Vector2(460, -650), Vector2(24, 360))
+	_add_wall(Vector2(1240, -650), Vector2(24, 360))
+	_add_building(Vector2(1050, 380), Vector2(760, 500), "WAREHOUSE")
+	_add_wall(Vector2(1050, 130), Vector2(760, 24))
+	_add_wall(Vector2(1050, 630), Vector2(760, 24))
+	_add_wall(Vector2(670, 380), Vector2(24, 500))
+	_add_wall(Vector2(1430, 380), Vector2(24, 500))
+
+	# Internal partitions, corridors and machinery bays.
+	for data in [
+		[Vector2(-250, -650), Vector2(28, 360)],
+		[Vector2(-80, -450), Vector2(330, 26)],
+		[Vector2(-80, -180), Vector2(330, 26)],
+		[Vector2(300, -650), Vector2(28, 360)],
+		[Vector2(-1100, 120), Vector2(520, 28)],
+		[Vector2(-1350, 420), Vector2(28, 600)],
+		[Vector2(-800, 720), Vector2(28, 500)],
+		[Vector2(0, 820), Vector2(700, 28)],
+		[Vector2(320, 400), Vector2(28, 480)],
+		[Vector2(450, 80), Vector2(420, 28)]
+	]:
+		_add_wall(data[0], data[1])
+
+	# Industrial props: barrels, pallets, crates, cable drums and machinery.
+	for p in [Vector2(-1450,-100), Vector2(-1420,-50), Vector2(-1380,-100), Vector2(-1180,-700), Vector2(-1120,-700), Vector2(-1060,-700), Vector2(520,-720), Vector2(580,-720), Vector2(640,-720), Vector2(1380,-700), Vector2(1450,-650), Vector2(1350,780), Vector2(1420,780), Vector2(-600,900), Vector2(-540,900), Vector2(80,950), Vector2(150,950)]:
+		_add_object(p, "barrel", Vector2(25, 25))
+	for p in [Vector2(-550,-500), Vector2(-450,-500), Vector2(-350,-500), Vector2(650,-250), Vector2(760,-250), Vector2(870,-250), Vector2(900,300), Vector2(1010,300), Vector2(1120,300), Vector2(-1200,350), Vector2(-1080,350), Vector2(-960,350), Vector2(-250,500), Vector2(-130,500), Vector2(-10,500), Vector2(500,950), Vector2(620,950)]:
+		_add_object(p, "crate", Vector2(58, 52))
+	for p in [Vector2(-250,-920), Vector2(50,-920), Vector2(350,-920), Vector2(400,650), Vector2(520,650), Vector2(-520,200), Vector2(-400,200), Vector2(250,250), Vector2(250,350)]:
+		_add_object(p, "machine", Vector2(100, 70))
+	for p in [Vector2(700,-50), Vector2(820,-50), Vector2(940,-50), Vector2(-1450,800), Vector2(-1330,800), Vector2(-1210,800)]:
+		_add_object(p, "pallet", Vector2(86, 46))
+
+	_add_zone_label(Vector2(-900, -570), "A-01  /  PRODUCTION")
+	_add_zone_label(Vector2(850, -650), "B-02  /  MAINTENANCE")
+	_add_zone_label(Vector2(1050, 380), "C-03  /  STORAGE")
+	_add_zone_label(Vector2(0, 0), "LOADING YARD")
+
+func _add_floor_details(parent: Node2D) -> void:
+	for x in range(-1400, 1401, 280):
+		var stripe := Line2D.new()
+		stripe.points = PackedVector2Array([Vector2(x, -1030), Vector2(x, 1030)])
+		stripe.width = 1.0
+		stripe.default_color = Color(0.72, 0.76, 0.67, 0.045)
+		parent.add_child(stripe)
+	for y in range(-900, 901, 300):
+		var stripe := Line2D.new()
+		stripe.points = PackedVector2Array([Vector2(-1540, y), Vector2(1540, y)])
+		stripe.width = 1.0
+		stripe.default_color = Color(0.72, 0.76, 0.67, 0.045)
+		parent.add_child(stripe)
+	# Painted safety lanes and worn loading-bay markings.
+	for center in [Vector2(-50, 0), Vector2(500, 300), Vector2(-500, 700)]:
+		for i in range(7):
+			var dash := Line2D.new()
+			dash.points = PackedVector2Array([center + Vector2(-80 + i * 25, -5), center + Vector2(-68 + i * 25, -5)])
+			dash.width = 5.0
+			dash.default_color = Color("#c39b4e", 0.45)
+			parent.add_child(dash)
+
+func _add_building(center: Vector2, dimensions: Vector2, label: String) -> void:
+	var slab := Polygon2D.new()
+	var half := dimensions * 0.5
+	slab.polygon = PackedVector2Array([center + Vector2(-half.x,-half.y), center + Vector2(half.x,-half.y), center + Vector2(half.x,half.y), center + Vector2(-half.x,half.y)])
+	slab.color = Color("#39423d")
+	add_child(slab)
+	var outline := Line2D.new()
+	outline.points = PackedVector2Array([center + Vector2(-half.x,-half.y), center + Vector2(half.x,-half.y), center + Vector2(half.x,half.y), center + Vector2(-half.x,half.y), center + Vector2(-half.x,-half.y)])
+	outline.width = 5.0
+	outline.default_color = Color("#899084")
+	add_child(outline)
+	var roof := Polygon2D.new()
+	roof.polygon = PackedVector2Array([Vector2(-half.x+12,-half.y+12), Vector2(half.x-12,-half.y+12), Vector2(half.x-12,half.y-12), Vector2(-half.x+12,half.y-12)])
+	roof.position = center
+	roof.color = Color(0.18,0.22,0.20,0.55)
+	add_child(roof)
+	_add_zone_label(center, label)
+
+func _add_zone_label(at: Vector2, label_text: String) -> void:
+	var label := Label.new()
+	label.text = label_text
+	label.position = at + Vector2(-110, -18)
+	label.add_theme_font_size_override("font_size", 15)
+	label.add_theme_color_override("font_color", Color(0.82, 0.78, 0.62, 0.52))
+	label.z_index = -1
+	add_child(label)
+
 func _add_wall(at: Vector2, dimensions: Vector2) -> void:
 	var wall := StaticBody2D.new()
 	wall.position = at
@@ -62,63 +160,70 @@ func _add_wall(at: Vector2, dimensions: Vector2) -> void:
 	shape.size = dimensions
 	shape_node.shape = shape
 	wall.add_child(shape_node)
-	var visual := Polygon2D.new()
 	var half := dimensions * 0.5
 	var shadow := Polygon2D.new()
-	shadow.polygon = PackedVector2Array([Vector2(-half.x, -half.y), Vector2(half.x, -half.y), Vector2(half.x, half.y), Vector2(-half.x, half.y)])
-	shadow.position = Vector2(5, 7)
-	shadow.color = Color(0.015, 0.02, 0.018, 0.42)
+	shadow.polygon = PackedVector2Array([Vector2(-half.x,-half.y),Vector2(half.x,-half.y),Vector2(half.x,half.y),Vector2(-half.x,half.y)])
+	shadow.position = Vector2(7, 9)
+	shadow.color = Color(0.01,0.015,0.012,0.5)
 	wall.add_child(shadow)
-	visual.polygon = PackedVector2Array([
-		Vector2(-half.x, -half.y), Vector2(half.x, -half.y),
-		Vector2(half.x, half.y), Vector2(-half.x, half.y)
-	])
-	visual.color = Color("#58615b")
-	wall.add_child(visual)
-	var inset := Polygon2D.new()
-	inset.polygon = PackedVector2Array([Vector2(-half.x + 5, -half.y + 5), Vector2(half.x - 5, -half.y + 5), Vector2(half.x - 5, half.y - 5), Vector2(-half.x + 5, half.y - 5)])
-	inset.color = Color("#657066")
-	wall.add_child(inset)
-	var highlight := Line2D.new()
-	highlight.points = PackedVector2Array([Vector2(-half.x + 4, -half.y + 3), Vector2(half.x - 4, -half.y + 3)])
-	highlight.width = 2.0
-	highlight.default_color = Color("#a2a795", 0.65)
-	wall.add_child(highlight)
+	var body := Polygon2D.new()
+	body.polygon = shadow.polygon
+	body.color = Color("#58635c")
+	wall.add_child(body)
+	var top := Polygon2D.new()
+	top.polygon = PackedVector2Array([Vector2(-half.x+4,-half.y+4),Vector2(half.x-4,-half.y+4),Vector2(half.x-4,half.y-4),Vector2(-half.x+4,half.y-4)])
+	top.color = Color("#6d786e")
+	wall.add_child(top)
 	var edge := Line2D.new()
-	edge.points = PackedVector2Array([
-		Vector2(-half.x, -half.y), Vector2(half.x, -half.y),
-		Vector2(half.x, half.y), Vector2(-half.x, half.y),
-		Vector2(-half.x, -half.y)
-	])
+	edge.points = PackedVector2Array([Vector2(-half.x,-half.y),Vector2(half.x,-half.y),Vector2(half.x,half.y),Vector2(-half.x,half.y),Vector2(-half.x,-half.y)])
 	edge.width = 3.0
-	edge.default_color = Color("#899087")
+	edge.default_color = Color("#a0a391")
 	wall.add_child(edge)
 	add_child(wall)
 
-## Instantiates the controllable character and a camera clamped to arena bounds.
+func _add_object(at: Vector2, kind: String, dimensions: Vector2) -> void:
+	var prop := FactoryObjectScript.new()
+	prop.position = at
+	prop.kind = kind
+	prop.dimensions = dimensions
+	add_child(prop)
+
 func _spawn_player() -> void:
 	player = PlayerScript.new()
 	player.name = "Player"
-	player.position = Vector2(0, 210)
+	player.position = Vector2(0, 0)
 	var camera := Camera2D.new()
 	camera.name = "PlayerCamera"
 	camera.enabled = true
 	camera.position_smoothing_enabled = true
-	camera.position_smoothing_speed = 8.0
-	camera.limit_left = -640
-	camera.limit_right = 640
-	camera.limit_top = -360
-	camera.limit_bottom = 360
+	camera.position_smoothing_speed = 5.0
+	camera.limit_left = int(-MAP_HALF.x)
+	camera.limit_right = int(MAP_HALF.x)
+	camera.limit_top = int(-MAP_HALF.y)
+	camera.limit_bottom = int(MAP_HALF.y)
+	camera.limit_smoothed = true
 	player.add_child(camera)
 	player.died.connect(_on_player_died)
 	add_child(player)
 
-## Places a small group of training targets.
 func _spawn_initial_enemies() -> void:
-	for point in [Vector2(-390, -190), Vector2(360, -190), Vector2(390, 235)]:
-		spawn_enemy(point)
+	_spawn_guard(Vector2(-1200, -500), [Vector2(-1250,-500),Vector2(-1050,-500),Vector2(-1050,-390),Vector2(-1250,-390)])
+	_spawn_guard(Vector2(-700, -650), [Vector2(-700,-700),Vector2(-500,-700),Vector2(-500,-450),Vector2(-700,-450)])
+	_spawn_guard(Vector2(650, -700), [Vector2(550,-700),Vector2(1000,-700),Vector2(1000,-540),Vector2(550,-540)])
+	_spawn_guard(Vector2(1250, -300), [Vector2(1280,-350),Vector2(1280,-150),Vector2(900,-150),Vector2(900,-350)])
+	_spawn_guard(Vector2(1200, 520), [Vector2(1250,250),Vector2(1350,500),Vector2(1150,600),Vector2(900,500)])
+	_spawn_guard(Vector2(-1200, 650), [Vector2(-1350,500),Vector2(-1000,500),Vector2(-1000,850),Vector2(-1350,850)])
+	_spawn_guard(Vector2(250, 750), [Vector2(100,700),Vector2(450,700),Vector2(450,900),Vector2(100,900)])
+	_spawn_guard(Vector2(0, -1000), [Vector2(-250,-980),Vector2(250,-980),Vector2(250,-900),Vector2(-250,-900)])
 
-## Public spawn method used by the debug menu.
+func _spawn_guard(at: Vector2, route: Array) -> void:
+	var enemy := EnemyScript.new()
+	enemy.position = at
+	enemy.target = player
+	enemy.patrol_points.assign(route)
+	enemy.defeated.connect(_on_enemy_defeated)
+	add_child(enemy)
+
 func spawn_enemy(at: Vector2) -> void:
 	var enemy := EnemyScript.new()
 	enemy.position = at
@@ -133,7 +238,6 @@ func _on_player_died() -> void:
 	if is_instance_valid(hud):
 		hud.show_game_over()
 
-## Restarts the training session without changing project files.
 func reset_session() -> void:
 	get_tree().paused = false
 	get_tree().reload_current_scene()
