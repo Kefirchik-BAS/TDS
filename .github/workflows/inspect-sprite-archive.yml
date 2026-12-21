@@ -1,5 +1,7 @@
 name: Inspect sprite archive
 
+# Temporary repository-side inventory of the committed asset pack.
+
 on:
   push:
     branches: [main]
@@ -31,10 +33,8 @@ jobs:
           with zipfile.ZipFile(path) as z:
               infos = z.infolist()
               print("ENTRY_COUNT=" + str(len(infos)))
-              total = sum(i.file_size for i in infos)
-              print("UNCOMPRESSED_BYTES=" + str(total))
-              suspicious = []
-              images = []
+              print("UNCOMPRESSED_BYTES=" + str(sum(i.file_size for i in infos)))
+              suspicious, images = [], []
               for i in infos:
                   name = i.filename
                   ext = os.path.splitext(name.lower())[1]
@@ -47,10 +47,9 @@ jobs:
               print("EXECUTABLE_OR_SCRIPT_FILES=" + repr(suspicious))
               for name, size in images:
                   try:
-                      with z.open(name) as f:
-                          head = f.read(32)
+                      with z.open(name) as f: head = f.read(32)
                       dims = "unknown"
-                      if head.startswith(b"\\x89PNG\\r\\n\\x1a\\n") and len(head) >= 24:
+                      if head.startswith(bytes([137,80,78,71,13,10,26,10])) and len(head) >= 24:
                           dims = f"{struct.unpack('>I', head[16:20])[0]}x{struct.unpack('>I', head[20:24])[0]}"
                       print(f"IMAGE|{dims}|{size}|{name}")
                   except Exception as e:
