@@ -17,7 +17,7 @@ class_name WeaponProfile
 # 253x207 upper-body frame center and converted by SpriteCharacter's 0.42 scale.
 # Muzzle: barrel tip. Casing: receiver/ejection-port area, on the near side.
 const SOURCE_RIG_SCALE := 0.42
-const RIFLE_MUZZLE_SOURCE := Vector2(134.0, 47.0)
+const RIFLE_MUZZLE_SOURCE := Vector2(130.0, 46.0)
 const RIFLE_CASING_SOURCE := Vector2(24.0, 42.0)
 
 func get_muzzle_offset(direction_index: int) -> Vector2:
