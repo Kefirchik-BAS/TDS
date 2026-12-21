@@ -17,63 +17,83 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
-      - name: Extract original PNG assets and inventory
+      - name: Extract and inspect both sprite archives
         run: |
           python3 - <<'PY'
           import json, pathlib, shutil, struct, zipfile
-          archive = pathlib.Path("Top_Down_Survivor.zip")
-          target = pathlib.Path("assets/characters/top_down_survivor/source")
-          temp = pathlib.Path("/tmp/tds_archive")
-          if not archive.is_file():
-              raise SystemExit("Top_Down_Survivor.zip is missing")
-          if temp.exists():
-              shutil.rmtree(temp)
-          temp.mkdir(parents=True)
-          with zipfile.ZipFile(archive) as z:
-              bad = z.testzip()
-              if bad:
-                  raise SystemExit(f"ZIP CRC check failed: {bad}")
-              for item in z.infolist():
-                  p = pathlib.PurePosixPath(item.filename)
-                  if item.is_dir() or p.is_absolute() or ".." in p.parts or p.suffix.lower() != ".png":
-                      continue
-                  out = temp.joinpath(*p.parts)
-                  out.parent.mkdir(parents=True, exist_ok=True)
-                  with z.open(item) as src, out.open("wb") as dst:
-                      shutil.copyfileobj(src, dst)
-          files = sorted(temp.rglob("*.png"))
-          if len(files) != 420:
-              raise SystemExit(f"Expected 420 PNGs, extracted {len(files)}")
-          inventory = []
-          color_types = {0: "grayscale", 2: "rgb", 3: "indexed", 4: "grayscale_alpha", 6: "rgba"}
-          for f in files:
-              with f.open("rb") as stream:
-                  header = stream.read(29)
-              if len(header) < 29 or header[:8] != b"\\x89PNG\\r\\n\\x1a\\n" or header[12:16] != b"IHDR":
-                  raise SystemExit(f"Invalid PNG header: {f}")
-              width, height = struct.unpack(">II", header[16:24])
-              bit_depth, color_type = header[24], header[25]
-              inventory.append({
-                  "path": f.relative_to(temp).as_posix(),
-                  "width": width,
-                  "height": height,
-                  "bit_depth": bit_depth,
-                  "color_type": color_types.get(color_type, str(color_type))
-              })
-          if target.exists():
-              shutil.rmtree(target)
-          shutil.copytree(temp, target)
-          pathlib.Path("assets/characters/top_down_survivor/source_inventory.json").write_text(
-              json.dumps(inventory, indent=2), encoding="utf-8"
-          )
-          print("Extracted and header-validated", len(inventory), "PNGs")
-          for item in inventory:
-              print(item["path"], item["width"], item["height"], item["color_type"])
+          root = pathlib.Path("assets/characters/top_down_survivor")
+          jobs = [
+              ("Top_Down_Survivor.zip", root / "source", "png"),
+              ("Survivor Spine.zip", root / "spine_source", "all"),
+          ]
+          summary = {}
+          for archive_name, target, mode in jobs:
+              archive = pathlib.Path(archive_name)
+              if not archive.is_file():
+                  raise SystemExit(f"{archive_name} is missing")
+              temp = pathlib.Path("/tmp") / (archive.stem.replace(" ", "_"))
+              if temp.exists():
+                  shutil.rmtree(temp)
+              temp.mkdir(parents=True)
+              entries = []
+              with zipfile.ZipFile(archive) as z:
+                  bad = z.testzip()
+                  if bad:
+                      raise SystemExit(f"ZIP CRC check failed in {archive_name}: {bad}")
+                  for item in z.infolist():
+                      p = pathlib.PurePosixPath(item.filename)
+                      if item.is_dir() or p.is_absolute() or ".." in p.parts:
+                          continue
+                      if mode == "png" and p.suffix.lower() != ".png":
+                          continue
+                      out = temp.joinpath(*p.parts)
+                      out.parent.mkdir(parents=True, exist_ok=True)
+                      with z.open(item) as src, out.open("wb") as dst:
+                          shutil.copyfileobj(src, dst)
+                      entries.append({"path": p.as_posix(), "size": item.file_size})
+              if mode == "png":
+                  files = sorted(temp.rglob("*.png"))
+                  if len(files) != 420:
+                      raise SystemExit(f"Expected 420 PNGs, extracted {len(files)}")
+                  inventory = []
+                  color_types = {0: "grayscale", 2: "rgb", 3: "indexed", 4: "grayscale_alpha", 6: "rgba"}
+                  for f in files:
+                      with f.open("rb") as stream:
+                          header = stream.read(29)
+                      if len(header) < 29 or header[:8] != b"\x89PNG\r\n\x1a\n" or header[12:16] != b"IHDR":
+                          raise SystemExit(f"Invalid PNG header: {f}")
+                      width, height = struct.unpack(">II", header[16:24])
+                      inventory.append({
+                          "path": f.relative_to(temp).as_posix(),
+                          "width": width,
+                          "height": height,
+                          "bit_depth": header[24],
+                          "color_type": color_types.get(header[25], str(header[25]))
+                      })
+                  metadata_path = root / "source_inventory.json"
+                  metadata_path.parent.mkdir(parents=True, exist_ok=True)
+                  metadata_path.write_text(json.dumps(inventory, indent=2), encoding="utf-8")
+                  summary[archive_name] = {"files": len(inventory), "inventory": inventory}
+              else:
+                  if target.exists():
+                      shutil.rmtree(target)
+                  shutil.copytree(temp, target)
+                  metadata_path = root / "spine_inventory.json"
+                  metadata_path.write_text(json.dumps(entries, indent=2), encoding="utf-8")
+                  summary[archive_name] = {"files": len(entries), "entries": entries}
+                  print("Survivor Spine archive entries:")
+                  for entry in entries:
+                      print(entry["path"], entry["size"])
+              if mode == "png":
+                  if target.exists():
+                      shutil.rmtree(target)
+                  shutil.copytree(temp, target)
+                  print("Extracted and header-validated", len(inventory), "PNGs")
           PY
       - name: Commit extracted source sprites
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add assets/characters/top_down_survivor
-          git commit -m "Import original Top Down Survivor sprite assets"
+          git commit -m "Import Top Down Survivor sprite and Spine sources"
           git push
