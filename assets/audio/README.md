@@ -42,6 +42,7 @@ Source: bassimat, Freesound 854836 and 779184; CC0 1.0. Used as low-volume loopi
 
 `scripts/audio_manager.gd` now loads audio files for every one-shot action; it no longer synthesizes PCM waveforms at runtime.
 - firearm shots: recorded weapon files above
+- ejected casings: quiet metallic clink on first impact or when the casing settles, using the existing CC0 metal-click/light-impact recordings (a dedicated cartridge recording is not present in the current library)
 - enemy shots: rifle/SMG recordings
 - reload and weapon handling: belt, cloth and mechanical latch recordings
 - knife: recorded blade-slice and draw sounds
