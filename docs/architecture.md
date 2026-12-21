@@ -19,7 +19,7 @@ scripts/
   enemy_combat.gd           Guard projectile and muzzle-effect creation
   main.gd                   Session composition, actor spawning, session counters
   arena_builder.gd          Arena geometry, props, surface regions, lighting
-  player.gd                 Player actor, movement, health and combat orchestration
+  player.gd                 Player actor composition, visuals and combat orchestration
   weapon_catalog.gd         Central weapon tuning data
   weapon_profile.gd         Runtime weapon profile and directional anchors
   weapon_mounts.gd          Local-to-world muzzle / casing anchor conversion
@@ -89,8 +89,8 @@ The previous README described procedural sound synthesis and claimed recorded sa
 
 ### High priority
 
-1. **Player actor is still a large coordinator.** Movement, input, weapon switching, firearm firing, melee, reload, health, surface audio and effect spawning remain in `player.gd`. Split these behind small components while preserving the player as the composition root.
-2. **Enemy AI owns too many concerns.** Patrol, perception, attack, damage, corpse creation, drawing and audio should be separated into AI/combat/visual responsibilities.
+1. **Player actor is still a large coordinator.** Locomotion, health and ammunition storage are extracted, but input, weapon switching, firearm firing, melee, reload, visual orchestration, surface audio and effect spawning remain in `player.gd`. Extract the remaining combat workflow while preserving the player as the composition root.
+2. **Enemy AI owns too many concerns.** Perception queries and projectile creation are extracted, but patrol/pursuit decisions, damage, corpse creation, drawing and audio still share `enemy.gd`.
 3. **HUD owns debug actions.** Move debug shortcuts and test commands behind a debug controller so the HUD only presents state and emits UI intent.
 4. **Scene composition is runtime-generated.** The arena is now isolated, but actor setup and service creation should gradually move to explicit scene composition / factories.
 
