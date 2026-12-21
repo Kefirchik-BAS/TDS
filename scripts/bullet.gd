@@ -71,7 +71,10 @@ func _handle_impact(hit: Dictionary) -> void:
 	else:
 		_add_mark(MarkScript.MarkKind.BULLET, hit_position, hit_normal, 0.62)
 		_spawn_impact(hit_position, false)
-	_play_impact_sound(hit_position)
+	var surface := "flesh" if organic else "concrete"
+	if collider is Object and collider.has_meta("surface_material"):
+		surface = str(collider.get_meta("surface_material"))
+	_play_impact_sound(hit_position, surface)
 	queue_free()
 
 ## The arena floor is intentionally non-solid. When a shot reaches its cursor
@@ -82,7 +85,9 @@ func _handle_ground_impact() -> void:
 	_spent = true
 	_add_mark(MarkScript.MarkKind.BULLET, global_position, Vector2.UP, 0.62)
 	_spawn_impact(global_position, false)
-	_play_impact_sound(global_position)
+	var scene := get_tree().current_scene
+	var surface := str(scene.call("get_surface_material_at", global_position)) if scene != null and scene.has_method("get_surface_material_at") else "concrete"
+	_play_impact_sound(global_position, surface)
 	queue_free()
 
 func _add_mark(kind: int, at: Vector2, normal: Vector2, size: float) -> void:
@@ -106,7 +111,7 @@ func _draw() -> void:
 	draw_line(Vector2(-5, 0), Vector2(1, 0), Color(1.0, 0.76, 0.42, 0.42), 0.8)
 	draw_circle(Vector2.ZERO, 1.0, Color("#ffe4a3"))
 
-func _play_impact_sound(at: Vector2) -> void:
+func _play_impact_sound(at: Vector2, surface: String) -> void:
 	var audio := get_tree().get_first_node_in_group("audio_manager")
 	if audio != null:
-		audio.call("play", "impact", at, -7.0)
+		audio.call("play_surface_impact", surface, at, -7.0)
