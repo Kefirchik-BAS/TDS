@@ -12,6 +12,10 @@ The audit is static. A successful CI run verifies the configured import/export a
 scenes/
   main.tscn                 Entry scene
 scripts/
+  player_movement.gd        Player world-axis locomotion and footsteps
+  player_health.gd          Player health, death state and invulnerability
+  enemy_perception.gd       Guard field-of-view and line-of-sight queries
+  enemy_combat.gd           Guard projectile and muzzle-effect creation
   main.gd                   Session composition, actor spawning, session counters
   arena_builder.gd          Arena geometry, props, surface regions, lighting
   player.gd                 Player actor, movement, health and combat orchestration
@@ -61,7 +65,17 @@ The previous `main.gd` mixed session lifecycle with a large block of static map 
 
 Weapon statistics previously lived inside a `match` statement in `player.gd`. `WeaponCatalog` is now the single place defining rifle, pistol and knife tuning. The player retains runtime state such as loaded ammunition, reserve ammunition, cooldowns and reload progress.
 
-### 3. Documentation corrected
+### 3. Player locomotion and health extracted
+
+- `PlayerMovement` now owns world-axis movement, speed selection and footstep cadence; `player.gd` consumes its movement result for animation.
+- `PlayerHealth` now owns health, death and invulnerability timing. The player actor retains compatibility properties and remains responsible for hit presentation, blood marks and the `died` signal.
+
+### 4. Guard perception and firing extracted
+
+- `EnemyPerception` performs range, field-of-view and wall line-of-sight checks.
+- `EnemyCombat` creates guard projectiles and muzzle effects. The enemy AI still decides when to patrol, pursue and fire.
+
+### 5. Documentation corrected
 
 The previous README described procedural sound synthesis and claimed recorded samples and weapon variety were absent. It also omitted current controls and systems. The README now reflects the implemented code and explicitly distinguishes CI validation from gameplay testing.
 
@@ -98,9 +112,8 @@ The previous README described procedural sound synthesis and claimed recorded sa
 
 ## Suggested next sequence
 
-1. Extract player movement/input from weapon/combat logic.
-2. Extract weapon runtime state and firing/reload operations into a combat component.
-3. Separate enemy perception/decision from enemy presentation and damage lifecycle.
-4. Separate debug controls from HUD presentation.
-5. Introduce a surface-query interface and a shared character-renderer interface.
-6. Add headless gameplay tests for deterministic systems, then visual/runtime checks for animation and weapon anchors.
+1. Extract player weapon inventory, switching, firing and reload into a combat component.
+2. Separate enemy patrol/pursuit decision-making from enemy presentation and damage lifecycle.
+3. Separate debug controls from HUD presentation.
+4. Introduce a surface-query interface and a shared character-renderer interface.
+5. Add headless gameplay tests for deterministic systems, then visual/runtime checks for animation and weapon anchors.
