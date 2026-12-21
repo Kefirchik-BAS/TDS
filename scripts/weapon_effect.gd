@@ -9,6 +9,7 @@ var velocity := Vector2.ZERO
 var shooter: CollisionObject2D
 var _slow_time := 0.0
 var _settled := false
+const MUZZLE_FLASH_TEXTURE := preload("res://assets/characters/top_down_survivor/spine_source/Survivor Spine/images/muzzle_flash_01.png")
 func _ready() -> void:
 	if kind == EffectKind.CASING:
 		collision_layer = 0
@@ -31,12 +32,15 @@ func _ready() -> void:
 			add_collision_exception_with(shooter)
 		linear_velocity = velocity
 		angular_velocity = randf_range(-18.0, 18.0)
-		z_index = 1
+		# Ejected brass must render over the weapon artwork.
+		z_index = 30
 		z_as_relative = false
 		queue_redraw()
 		return
-	z_index = 20
+	z_index = 40
 	rotation = travel_direction.angle()
+	if kind == EffectKind.MUZZLE:
+		lifetime = 0.095
 	queue_redraw()
 func _physics_process(delta: float) -> void:
 	if kind == EffectKind.CASING:
@@ -60,9 +64,9 @@ func _physics_process(delta: float) -> void:
 func _draw() -> void:
 	if kind == EffectKind.MUZZLE:
 		var fade := clampf(1.0 - elapsed / lifetime, 0.0, 1.0)
-		var pulse := 0.8 + 0.2 * sin(elapsed * 95.0)
-		draw_colored_polygon(PackedVector2Array([Vector2.ZERO, Vector2(18 * pulse, -4), Vector2(24 * pulse, 0), Vector2(18 * pulse, 4)]), Color(1.0, 0.65, 0.22, fade))
-		draw_colored_polygon(PackedVector2Array([Vector2.ZERO, Vector2(13, -2), Vector2(20, 0), Vector2(13, 2)]), Color(1.0, 0.92, 0.62, fade))
+		draw_set_transform(Vector2.ZERO, 0.0, Vector2(0.19, 0.19))
+		draw_texture(MUZZLE_FLASH_TEXTURE, -MUZZLE_FLASH_TEXTURE.get_size() * 0.5, Color(1.0, 1.0, 1.0, fade))
+		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 	elif kind == EffectKind.TRACER:
 		draw_line(Vector2.ZERO, Vector2(7, 0), Color(1.0, 0.78, 0.42, 0.72), 0.8)
 	elif kind == EffectKind.CASING:
