@@ -109,7 +109,7 @@ func _fire_at_target() -> void:
 	bullet.max_distance = minf(950.0, global_position.distance_to(target.global_position) + 80.0)
 	bullet.damage = 7
 	bullet.shooter = self
-	bullet.collision_mask = 1
+	bullet.collision_mask_override = 1
 	get_tree().current_scene.add_child(bullet)
 	var flash := WeaponEffectScript.new()
 	flash.kind = WeaponEffectScript.EffectKind.MUZZLE
