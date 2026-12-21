@@ -70,6 +70,8 @@ The original sprite files are retained under `assets/characters/top_down_survivo
 
 - `scenes/` — Godot scene entry points.
 - `scripts/arena_builder.gd` — static arena geometry, props, floor dressing and lighting.
+- `scripts/player_movement.gd`, `scripts/player_health.gd` — player locomotion/footsteps and health/death state.
+- `scripts/enemy_perception.gd`, `scripts/enemy_combat.gd` — guard vision/line-of-sight and projectile firing.
 - `scripts/main.gd` — level/session composition and actor lifecycle.
 - `scripts/player.gd` — player actor and gameplay state.
 - `scripts/weapon_catalog.gd`, `scripts/weapon_profile.gd`, `scripts/weapon_mounts.gd` — weapon definitions and attachment/effect anchors.
