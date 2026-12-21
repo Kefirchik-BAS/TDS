@@ -184,7 +184,7 @@ func switch_weapon(next_weapon: String) -> void:
 	fire_cooldown = 0.0
 	if character_visual != null:
 		character_visual.play_state("idle", true)
-	_play_sound("reload", -13.0)
+	_play_sound("weapon_swap", -13.0)
 
 func _perform_knife_attack() -> void:
 	if _melee_cooldown > 0.0:
@@ -226,9 +226,9 @@ func shoot() -> void:
 		start_reload()
 		return
 	var bullet := BulletScript.new()
-	var facing_index: int = character_visual.current_direction
 	var aim_point := get_global_mouse_position()
-	var muzzle_position := WeaponMountsScript.muzzle_world_position(global_position, facing_index, weapon_profile)
+	var aim_direction := (aim_point - global_position).normalized()
+	var muzzle_position := WeaponMountsScript.muzzle_world_position_for_direction(global_position, aim_direction, weapon_profile)
 	# Prevent the muzzle offset from placing a projectile beyond a nearby wall.
 	var muzzle_query := PhysicsRayQueryParameters2D.create(global_position, muzzle_position)
 	muzzle_query.collision_mask = 1
@@ -265,7 +265,7 @@ func shoot() -> void:
 	get_tree().current_scene.add_child(bullet)
 	_spawn_weapon_effect(WeaponEffectScript.EffectKind.MUZZLE, bullet.global_position, bullet.direction)
 	if current_weapon_id in ["rifle", "pistol"]:
-		var casing_position := WeaponMountsScript.casing_world_position(global_position, facing_index, weapon_profile)
+		var casing_position := WeaponMountsScript.casing_world_position_for_direction(global_position, aim_direction, weapon_profile)
 		var casing_direction := bullet.direction
 		var ejection_angle := casing_direction.angle() + randf_range(0.55, 2.55) * (1.0 if randf() > 0.5 else -1.0)
 		var casing_velocity := Vector2.RIGHT.rotated(ejection_angle) * randf_range(135.0, 285.0)
