@@ -13,23 +13,26 @@ class_name WeaponProfile
 @export var casing_offsets: Array[Vector2] = []
 @export var muzzle_directions: Array[Vector2] = []
 
-# The source rifle art points right. These offsets are measured from the
-# 253x207 upper-body frame center and converted by SpriteCharacter's 0.42 scale.
-# Muzzle: barrel tip. Casing: receiver/ejection-port area, on the near side.
+# Offsets are measured in pixels from the centered source texture pivot.
+# Rifle source frame: 313x207; handgun source frame: 253x216.
+# Muzzle points are at the visible barrel ends; casing points sit on the
+# receiver/slide ejection-port area, not at an arbitrary offset from the body.
 const SOURCE_RIG_SCALE := 0.42
-const RIFLE_MUZZLE_SOURCE := Vector2(130.0, 46.0)
-const RIFLE_CASING_SOURCE := Vector2(62.0, -5.0)
+const RIFLE_MUZZLE_SOURCE := Vector2(132.0, 49.0)
+const RIFLE_CASING_SOURCE := Vector2(43.0, 47.0)
+const PISTOL_MUZZLE_SOURCE := Vector2(110.0, 54.0)
+const PISTOL_CASING_SOURCE := Vector2(80.0, 54.0)
 
 func get_muzzle_offset(direction_index: int) -> Vector2:
 	var fallback := RIFLE_MUZZLE_SOURCE
 	if weapon_id == "pistol":
-		fallback = Vector2(102.0, 33.0)
+		fallback = PISTOL_MUZZLE_SOURCE
 	return _get_vector(muzzle_offsets, direction_index, fallback * SOURCE_RIG_SCALE)
 
 func get_casing_offset(direction_index: int) -> Vector2:
 	var fallback := RIFLE_CASING_SOURCE
 	if weapon_id == "pistol":
-		fallback = Vector2(42.0, -3.0)
+		fallback = PISTOL_CASING_SOURCE
 	return _get_vector(casing_offsets, direction_index, fallback * SOURCE_RIG_SCALE)
 
 func get_muzzle_offset_for_direction(direction: Vector2) -> Vector2:
@@ -38,7 +41,7 @@ func get_muzzle_offset_for_direction(direction: Vector2) -> Vector2:
 		return muzzle_offsets[index]
 	var fallback := RIFLE_MUZZLE_SOURCE
 	if weapon_id == "pistol":
-		fallback = Vector2(102.0, 33.0)
+		fallback = PISTOL_MUZZLE_SOURCE
 	return fallback.rotated(direction.angle()) * SOURCE_RIG_SCALE
 
 func get_casing_offset_for_direction(direction: Vector2) -> Vector2:
@@ -47,7 +50,7 @@ func get_casing_offset_for_direction(direction: Vector2) -> Vector2:
 		return casing_offsets[index]
 	var fallback := RIFLE_CASING_SOURCE
 	if weapon_id == "pistol":
-		fallback = Vector2(42.0, -3.0)
+		fallback = PISTOL_CASING_SOURCE
 	return fallback.rotated(direction.angle()) * SOURCE_RIG_SCALE
 
 func get_muzzle_direction(direction_index: int) -> Vector2:
