@@ -32,8 +32,8 @@ func _ready() -> void:
 			add_collision_exception_with(shooter)
 		linear_velocity = velocity
 		angular_velocity = randf_range(-18.0, 18.0)
-		# Ejected brass must render over the weapon artwork.
-		z_index = 30
+		# Spent brass rests on the floor and must stay below the character sprites.
+		z_index = 0
 		z_as_relative = false
 		queue_redraw()
 		return
@@ -42,21 +42,12 @@ func _ready() -> void:
 	if kind == EffectKind.MUZZLE:
 		lifetime = 0.095
 		var glow := PointLight2D.new()
-		glow.energy = 1.8
-		glow.texture_scale = 0.72
+		glow.color = Color(1.0, 0.72, 0.38, 1.0)
+		glow.energy = 1.35
+		glow.texture_scale = 0.92
+		glow.blend_mode = Light2D.BLEND_MODE_ADD
 		glow.shadow_enabled = false
-		var gradient := Gradient.new()
-		gradient.set_color(0, Color(1.0, 0.92, 0.66, 0.95))
-		gradient.add_point(0.35, Color(1.0, 0.55, 0.18, 0.48))
-		gradient.set_color(1, Color(1.0, 0.35, 0.08, 0.0))
-		var glow_texture := GradientTexture2D.new()
-		glow_texture.width = 64
-		glow_texture.height = 64
-		glow_texture.fill = GradientTexture2D.FILL_RADIAL
-		glow_texture.fill_from = Vector2(0.5, 0.5)
-		glow_texture.fill_to = Vector2(1.0, 0.5)
-		glow_texture.gradient = gradient
-		glow.texture = glow_texture
+		glow.texture = load("res://assets/vfx/soft_radial_light.svg") as Texture2D
 		add_child(glow)
 	queue_redraw()
 func _physics_process(delta: float) -> void:
