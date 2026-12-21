@@ -18,6 +18,7 @@ const MAGAZINE_SIZE := 24
 const RELOAD_SECONDS := 1.25
 const MAX_HEALTH := 100
 const DAMAGE_INVULNERABILITY := 0.55
+const AIM_MIN_DISTANCE := 28.0
 
 var health := MAX_HEALTH
 var ammo := MAGAZINE_SIZE
@@ -37,6 +38,7 @@ var current_weapon_id := "rifle"
 var _weapon_ammo := {"rifle": 24, "pistol": 15, "knife": 0}
 var _weapon_reserve := {"rifle": 120, "pistol": 90, "knife": 0}
 var _melee_cooldown := 0.0
+var _last_aim_direction := Vector2.RIGHT
 
 func _ready() -> void:
 	collision_layer = 1
@@ -73,15 +75,11 @@ func _physics_process(delta: float) -> void:
 		return
 	invulnerability_timer = maxf(0.0, invulnerability_timer - delta)
 	_melee_cooldown = maxf(0.0, _melee_cooldown - delta)
-	var aim_direction := get_global_mouse_position() - global_position
-	if aim_direction.length_squared() < 0.001:
-		aim_direction = Vector2.RIGHT
-	else:
-		aim_direction = aim_direction.normalized()
+	var aim_direction := _get_aim_direction()
 	var forward_input := float(Input.is_action_pressed("move_up")) - float(Input.is_action_pressed("move_down"))
 	var strafe_input := float(Input.is_action_pressed("move_right")) - float(Input.is_action_pressed("move_left"))
-	var strafe_basis := aim_direction.rotated(-PI * 0.5 if aim_direction.y > 0.0 else PI * 0.5)
-	var input_vector := (aim_direction * forward_input + strafe_basis * strafe_input).normalized() if absf(forward_input) + absf(strafe_input) > 0.0 else Vector2.ZERO
+	# Movement is locked to map/world axes, never rotated with the character's aim.
+	var input_vector := Vector2(strafe_input, -forward_input).normalized() if absf(forward_input) + absf(strafe_input) > 0.0 else Vector2.ZERO
 	var is_running := Input.is_key_pressed(KEY_SHIFT)
 	velocity = input_vector * (RUN_SPEED if is_running else WALK_SPEED)
 	move_and_slide()
@@ -193,9 +191,7 @@ func switch_weapon(next_weapon: String) -> void:
 func _perform_knife_attack() -> void:
 	if _melee_cooldown > 0.0:
 		return
-	var direction := (get_global_mouse_position() - global_position).normalized()
-	if direction.length_squared() < 0.001:
-		direction = Vector2.RIGHT
+	var direction := _get_aim_direction()
 	_melee_cooldown = weapon_profile.fire_interval
 	fire_cooldown = weapon_profile.fire_interval
 	sprite_visual.call("set_state", "melee", 0.42)
@@ -219,6 +215,14 @@ func _play_weapon_sound(volume_db: float) -> void:
 func is_alive() -> bool:
 	return not is_dead
 
+## Returns a stable aim heading measured from the character pivot.
+## Cursor positions inside the body radius do not reverse the weapon toward the player.
+func _get_aim_direction() -> Vector2:
+	var aim_delta := get_global_mouse_position() - global_position
+	if aim_delta.length() >= AIM_MIN_DISTANCE:
+		_last_aim_direction = aim_delta.normalized()
+	return _last_aim_direction
+
 ## Fires the selected firearm or performs a short-range knife strike.
 func shoot() -> void:
 	if is_dead:
@@ -231,7 +235,12 @@ func shoot() -> void:
 		return
 	var bullet := BulletScript.new()
 	var aim_point := get_global_mouse_position()
-	var aim_direction := (aim_point - global_position).normalized()
+	var aim_delta := aim_point - global_position
+	var aim_direction := _get_aim_direction()
+	# If the cursor overlaps the character, keep the last valid heading and fire outward.
+	# This prevents short shots into the player's own feet/body.
+	if aim_delta.length() < AIM_MIN_DISTANCE:
+		aim_point = global_position + aim_direction * 1000.0
 	var muzzle_position := WeaponMountsScript.muzzle_world_position_for_direction(global_position, aim_direction, weapon_profile)
 	# Prevent the muzzle offset from placing a projectile beyond a nearby wall.
 	var muzzle_query := PhysicsRayQueryParameters2D.create(global_position, muzzle_position)
