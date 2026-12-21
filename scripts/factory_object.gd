@@ -5,6 +5,8 @@ var kind := "crate"
 var dimensions := Vector2(56, 48)
 
 func _ready() -> void:
+	var surface := "wood" if kind == "crate" or kind == "pallet" else "metal"
+	set_meta("surface_material", surface)
 	collision_layer = 1
 	collision_mask = 0
 	var collision := CollisionShape2D.new()
