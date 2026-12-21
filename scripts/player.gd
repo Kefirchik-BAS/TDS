@@ -4,39 +4,71 @@ extends CharacterBody2D
 signal died
 
 const BulletScript = preload("res://scripts/bullet.gd")
+const PlayerMovementScript = preload("res://scripts/player_movement.gd")
+const PlayerHealthScript = preload("res://scripts/player_health.gd")
+const WeaponInventoryScript = preload("res://scripts/weapon_inventory.gd")
 const VisualScript = preload("res://scripts/character_visual.gd")
 const AssetLoader = preload("res://scripts/character_asset_loader.gd")
 const WeaponProfileScript = preload("res://scripts/weapon_profile.gd")
+const WeaponCatalogScript = preload("res://scripts/weapon_catalog.gd")
 const WeaponMountsScript = preload("res://scripts/weapon_mounts.gd")
 const WeaponEffectScript = preload("res://scripts/weapon_effect.gd")
 const PersistentMarkScript = preload("res://scripts/persistent_mark.gd")
 const SpriteCharacterScript = preload("res://scripts/sprite_character.gd")
 const CHARACTER_MANIFEST := "res://assets/characters/operative/manifest.json"
-const WALK_SPEED := 160.0
-const RUN_SPEED := 255.0
 const MAGAZINE_SIZE := 24
 const RELOAD_SECONDS := 1.25
 const MAX_HEALTH := 100
 const DAMAGE_INVULNERABILITY := 0.55
 const AIM_MIN_DISTANCE := 28.0
 
-var health := MAX_HEALTH
-var ammo := MAGAZINE_SIZE
-var reserve_ammo := 120
+var health_component: RefCounted
+var health: int:
+	get:
+		return int(health_component.get("current_health")) if health_component != null else MAX_HEALTH
+	set(value):
+		if health_component != null:
+			health_component.set("current_health", clampi(value, 0, MAX_HEALTH))
+var weapon_inventory: RefCounted
+var ammo: int:
+	get:
+		return int(weapon_inventory.call("get_loaded")) if weapon_inventory != null else MAGAZINE_SIZE
+	set(value):
+		if weapon_inventory != null:
+			weapon_inventory.call("set_loaded", value)
+var reserve_ammo: int:
+	get:
+		return int(weapon_inventory.call("get_reserve")) if weapon_inventory != null else 120
+	set(value):
+		if weapon_inventory != null:
+			weapon_inventory.call("set_reserve", value)
 var fire_cooldown := 0.0
 var reload_timer := 0.0
-var invulnerability_timer := 0.0
+var invulnerability_timer: float:
+	get:
+		return float(health_component.get("invulnerability_remaining")) if health_component != null else 0.0
+	set(value):
+		if health_component != null:
+			health_component.set("invulnerability_remaining", maxf(0.0, value))
 var is_reloading := false
-var is_dead := false
+var is_dead: bool:
+	get:
+		return bool(health_component.get("dead")) if health_component != null else false
+	set(value):
+		if health_component != null:
+			health_component.set("dead", value)
 var infinite_ammo := false
 var damage_multiplier := 1.0
 var character_visual: CharacterVisual
 var sprite_visual: Node2D
 var weapon_profile: WeaponProfile
-var footstep_timer := 0.0
-var current_weapon_id := "rifle"
-var _weapon_ammo := {"rifle": 24, "pistol": 15, "knife": 0}
-var _weapon_reserve := {"rifle": 120, "pistol": 90, "knife": 0}
+var movement_component: RefCounted
+var current_weapon_id: String:
+	get:
+		return str(weapon_inventory.get("current_weapon_id")) if weapon_inventory != null else "rifle"
+	set(value):
+		if weapon_inventory != null:
+			weapon_inventory.set("current_weapon_id", value)
 var _melee_cooldown := 0.0
 var _last_aim_direction := Vector2.RIGHT
 
@@ -56,12 +88,11 @@ func _ready() -> void:
 	character_visual.top_level = true
 	character_visual.global_position = global_position
 	add_child(character_visual)
+	movement_component = PlayerMovementScript.new()
+	health_component = PlayerHealthScript.new()
+	weapon_inventory = WeaponInventoryScript.new()
 	weapon_profile = WeaponProfileScript.new()
-	weapon_profile.weapon_id = "rifle"
-	weapon_profile.display_name = "Assault Rifle"
-	weapon_profile.magazine_size = MAGAZINE_SIZE
-	weapon_profile.reload_seconds = RELOAD_SECONDS
-	weapon_profile.fire_interval = 0.105
+	WeaponCatalogScript.configure(weapon_profile, "rifle")
 	ammo = _magazine_capacity()
 	if FileAccess.file_exists(CHARACTER_MANIFEST):
 		var loaded: bool = AssetLoader.apply_manifest(character_visual, CHARACTER_MANIFEST)
@@ -73,23 +104,12 @@ func _physics_process(delta: float) -> void:
 	if is_dead:
 		velocity = Vector2.ZERO
 		return
-	invulnerability_timer = maxf(0.0, invulnerability_timer - delta)
+	health_component.call("tick", delta)
 	_melee_cooldown = maxf(0.0, _melee_cooldown - delta)
 	var aim_direction := _get_aim_direction()
-	var forward_input := float(Input.is_action_pressed("move_up")) - float(Input.is_action_pressed("move_down"))
-	var strafe_input := float(Input.is_action_pressed("move_right")) - float(Input.is_action_pressed("move_left"))
-	# Movement is locked to map/world axes, never rotated with the character's aim.
-	var input_vector := Vector2(strafe_input, -forward_input).normalized() if absf(forward_input) + absf(strafe_input) > 0.0 else Vector2.ZERO
-	var is_running := Input.is_key_pressed(KEY_SHIFT)
-	velocity = input_vector * (RUN_SPEED if is_running else WALK_SPEED)
-	move_and_slide()
-	if input_vector.length_squared() > 0.01:
-		footstep_timer -= delta
-		if footstep_timer <= 0.0:
-			_play_footstep(_surface_material_at(global_position), -13.0)
-			footstep_timer = 0.29 if is_running else 0.42
-	else:
-		footstep_timer = 0.08
+	var movement_state: Dictionary = movement_component.update(self, delta)
+	var input_vector: Vector2 = movement_state["input_vector"]
+	var is_running: bool = movement_state["is_running"]
 	character_visual.global_position = global_position
 	character_visual.rotation = 0.0
 	character_visual.set_facing_from_vector(aim_direction)
@@ -148,36 +168,10 @@ func switch_weapon(next_weapon: String) -> void:
 	if is_reloading:
 		is_reloading = false
 		reload_timer = 0.0
-	_weapon_ammo[current_weapon_id] = ammo
-	_weapon_reserve[current_weapon_id] = reserve_ammo
-	current_weapon_id = next_weapon
-	match next_weapon:
-		"rifle":
-			weapon_profile.weapon_id = "rifle"
-			weapon_profile.display_name = "Assault Rifle"
-			weapon_profile.magazine_size = 24
-			weapon_profile.reload_seconds = 1.25
-			weapon_profile.fire_interval = 0.105
-			weapon_profile.bullet_speed = 1850.0
-			weapon_profile.bullet_damage = 12
-		"pistol":
-			weapon_profile.weapon_id = "pistol"
-			weapon_profile.display_name = "9mm Pistol"
-			weapon_profile.magazine_size = 15
-			weapon_profile.reload_seconds = 1.10
-			weapon_profile.fire_interval = 0.24
-			weapon_profile.bullet_speed = 1650.0
-			weapon_profile.bullet_damage = 22
-		"knife":
-			weapon_profile.weapon_id = "knife"
-			weapon_profile.display_name = "Combat Knife"
-			weapon_profile.magazine_size = 0
-			weapon_profile.reload_seconds = 0.0
-			weapon_profile.fire_interval = 0.48
-			weapon_profile.bullet_speed = 0.0
-			weapon_profile.bullet_damage = 48
-	ammo = int(_weapon_ammo[next_weapon])
-	reserve_ammo = int(_weapon_reserve[next_weapon])
+	if not WeaponCatalogScript.configure(weapon_profile, next_weapon):
+		return
+	if not bool(weapon_inventory.call("select_weapon", next_weapon)):
+		return
 	sprite_visual.call("set_weapon_type", "handgun" if next_weapon == "pistol" else next_weapon)
 	fire_cooldown = 0.0
 	if character_visual != null:
@@ -325,23 +319,19 @@ func _reload_duration() -> float:
 
 ## Restores health for debug testing.
 func heal(amount: int = 100) -> void:
-	if not is_dead:
-		health = mini(MAX_HEALTH, health + amount)
+	health_component.call("heal", amount, MAX_HEALTH)
 
-## Applies damage with a short grace period to prevent contact damage every frame.
+## Applies damage through PlayerHealth; this actor owns presentation and death notification.
 func take_damage(amount: int) -> void:
-	if is_dead or amount <= 0 or invulnerability_timer > 0.0:
+	if not bool(health_component.call("apply_damage", amount, DAMAGE_INVULNERABILITY)):
 		return
-	health = maxi(0, health - amount)
-	invulnerability_timer = DAMAGE_INVULNERABILITY
 	_play_sound("hit", -4.0)
 	var effects := get_tree().get_first_node_in_group("persistent_effects")
 	if effects != null:
 		effects.add_mark(PersistentMarkScript.MarkKind.BLOOD, global_position, Vector2.UP, 0.65)
 	character_visual.play_hit()
 	sprite_visual.call("set_state", "hit", 0.32)
-	if health == 0:
-		is_dead = true
+	if is_dead:
 		velocity = Vector2.ZERO
 		died.emit()
 
