@@ -28,7 +28,12 @@ func get_surface_material_at(at: Vector2) -> String:
 	return "concrete"
 
 func _ready() -> void:
+	var lighting := CanvasModulate.new()
+	lighting.color = Color(0.78, 0.82, 0.86, 1.0)
+	lighting.name = "AmbientLighting"
+	add_child(lighting)
 	_build_arena()
+	_add_industrial_lights()
 	audio_manager = Node.new()
 	audio_manager.name = "AudioManager"
 	audio_manager.set_script(load("res://scripts/audio_manager.gd"))
@@ -130,6 +135,9 @@ func _build_arena() -> void:
 		_add_object(p, "tank", Vector2(72, 72))
 	for p in [Vector2(500, 800), Vector2(650, 800), Vector2(800, 800), Vector2(-300, -100)]:
 		_add_object(p, "pipe", Vector2(120, 24))
+	# Breakable panes and interior glass partitions.
+	for p in [Vector2(-300, -500), Vector2(360, -300), Vector2(520, 250), Vector2(-650, 250), Vector2(250, 560)]:
+		_add_object(p, "glass", Vector2(64, 12))
 
 	_add_zone_label(Vector2(-900, -570), "A-01  /  PRODUCTION")
 	_add_zone_label(Vector2(850, -650), "B-02  /  MAINTENANCE")
@@ -204,7 +212,34 @@ func _add_wall(at: Vector2, dimensions: Vector2) -> void:
 	body.polygon = PackedVector2Array([Vector2(-half.x,-half.y),Vector2(half.x,-half.y),Vector2(half.x,half.y),Vector2(-half.x,half.y)])
 	body.color = Color("#657067")
 	wall.add_child(body)
+	var occluder := LightOccluder2D.new()
+	var polygon := OccluderPolygon2D.new()
+	polygon.polygon = PackedVector2Array([Vector2(-half.x,-half.y), Vector2(half.x,-half.y), Vector2(half.x,half.y), Vector2(-half.x,half.y)])
+	occluder.occluder = polygon
+	wall.add_child(occluder)
 	add_child(wall)
+
+func _add_industrial_lights() -> void:
+	for at in [Vector2(-900,-570), Vector2(-300,-600), Vector2(850,-650), Vector2(1050,380), Vector2(0,0), Vector2(-900,650), Vector2(600,700)]:
+		var light := PointLight2D.new()
+		light.position = at
+		light.energy = 0.72
+		light.texture_scale = 2.8
+		light.shadow_enabled = true
+		light.shadow_filter = Light2D.SHADOW_FILTER_PCF5
+		var gradient := Gradient.new()
+		gradient.set_color(0, Color(1.0, 0.88, 0.68, 0.72))
+		gradient.add_point(0.35, Color(1.0, 0.76, 0.48, 0.26))
+		gradient.set_color(1, Color(1.0, 0.65, 0.35, 0.0))
+		var texture := GradientTexture2D.new()
+		texture.width = 128
+		texture.height = 128
+		texture.fill = GradientTexture2D.FILL_RADIAL
+		texture.fill_from = Vector2(0.5, 0.5)
+		texture.fill_to = Vector2(1.0, 0.5)
+		texture.gradient = gradient
+		light.texture = texture
+		add_child(light)
 
 func _add_object(at: Vector2, kind: String, dimensions: Vector2) -> void:
 	# Reject intersecting placements so props never stack or clip into solid walls.
