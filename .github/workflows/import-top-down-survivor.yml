@@ -1,0 +1,61 @@
+name: Import Top Down Survivor source sprites
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/import-top-down-survivor.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Extract original PNG assets and inventory
+        run: |
+          python3 - <<'PY'
+          import json, pathlib, shutil, subprocess, zipfile
+          from PIL import Image
+          archive = pathlib.Path("Top_Down_Survivor.zip")
+          target = pathlib.Path("assets/characters/top_down_survivor/source")
+          temp = pathlib.Path("/tmp/tds_archive")
+          temp.mkdir(parents=True, exist_ok=True)
+          with zipfile.ZipFile(archive) as z:
+              for item in z.infolist():
+                  p = pathlib.PurePosixPath(item.filename)
+                  if item.is_dir() or p.is_absolute() or ".." in p.parts:
+                      continue
+                  if p.suffix.lower() != ".png":
+                      continue
+                  out = temp.joinpath(*p.parts)
+                  out.parent.mkdir(parents=True, exist_ok=True)
+                  with z.open(item) as src, out.open("wb") as dst:
+                      shutil.copyfileobj(src, dst)
+          files = sorted(temp.rglob("*.png"))
+          if len(files) != 420:
+              raise SystemExit(f"Expected 420 PNGs, extracted {len(files)}")
+          if target.exists():
+              shutil.rmtree(target)
+          shutil.copytree(temp, target)
+          inventory = []
+          for f in sorted(target.rglob("*.png")):
+              with Image.open(f) as im:
+                  inventory.append({"path": f.relative_to(target).as_posix(), "width": im.width, "height": im.height, "mode": im.mode})
+          pathlib.Path("assets/characters/top_down_survivor/source_inventory.json").write_text(json.dumps(inventory, indent=2), encoding="utf-8")
+          print("Extracted", len(inventory), "PNGs")
+          for item in inventory:
+              print(item["path"], item["width"], item["height"], item["mode"])
+          PY
+      - name: Commit extracted source sprites
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/characters/top_down_survivor
+          git commit -m "Import original Top Down Survivor sprite assets"
+          git push
