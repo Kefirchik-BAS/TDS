@@ -33,6 +33,10 @@ var character_visual: CharacterVisual
 var sprite_visual: Node2D
 var weapon_profile: WeaponProfile
 var footstep_timer := 0.0
+var current_weapon_id := "rifle"
+var _weapon_ammo := {"rifle": 24, "pistol": 15, "knife": 0}
+var _weapon_reserve := {"rifle": 120, "pistol": 90, "knife": 0}
+var _melee_cooldown := 0.0
 
 func _ready() -> void:
 	collision_layer = 1
@@ -51,8 +55,8 @@ func _ready() -> void:
 	character_visual.global_position = global_position
 	add_child(character_visual)
 	weapon_profile = WeaponProfileScript.new()
-	weapon_profile.weapon_id = "starter_rifle"
-	weapon_profile.display_name = "Starter Rifle"
+	weapon_profile.weapon_id = "rifle"
+	weapon_profile.display_name = "Assault Rifle"
 	weapon_profile.magazine_size = MAGAZINE_SIZE
 	weapon_profile.reload_seconds = RELOAD_SECONDS
 	weapon_profile.fire_interval = 0.105
@@ -68,6 +72,7 @@ func _physics_process(delta: float) -> void:
 		velocity = Vector2.ZERO
 		return
 	invulnerability_timer = maxf(0.0, invulnerability_timer - delta)
+	_melee_cooldown = maxf(0.0, _melee_cooldown - delta)
 	var aim_direction := get_global_mouse_position() - global_position
 	if aim_direction.length_squared() < 0.001:
 		aim_direction = Vector2.RIGHT
@@ -118,12 +123,103 @@ func _physics_process(delta: float) -> void:
 	if Input.is_action_pressed("shoot") and fire_cooldown <= 0.0 and not is_reloading:
 		shoot()
 
+
+func _unhandled_input(event: InputEvent) -> void:
+	if is_dead:
+		return
+	if event is InputEventKey and event.pressed and not event.echo:
+		match event.keycode:
+			KEY_1: switch_weapon("rifle")
+			KEY_2: switch_weapon("pistol")
+			KEY_3: switch_weapon("knife")
+	elif event is InputEventMouseButton and event.pressed:
+		if event.button_index == MOUSE_BUTTON_WHEEL_UP:
+			_cycle_weapon(-1)
+		elif event.button_index == MOUSE_BUTTON_WHEEL_DOWN:
+			_cycle_weapon(1)
+
+func _cycle_weapon(step: int) -> void:
+	var order := ["rifle", "pistol", "knife"]
+	var index := order.find(current_weapon_id)
+	switch_weapon(order[posmod(index + step, order.size())])
+
+func switch_weapon(next_weapon: String) -> void:
+	if next_weapon not in ["rifle", "pistol", "knife"] or next_weapon == current_weapon_id:
+		return
+	if is_reloading:
+		is_reloading = false
+		reload_timer = 0.0
+	_weapon_ammo[current_weapon_id] = ammo
+	_weapon_reserve[current_weapon_id] = reserve_ammo
+	current_weapon_id = next_weapon
+	match next_weapon:
+		"rifle":
+			weapon_profile.weapon_id = "rifle"
+			weapon_profile.display_name = "Assault Rifle"
+			weapon_profile.magazine_size = 24
+			weapon_profile.reload_seconds = 1.25
+			weapon_profile.fire_interval = 0.105
+			weapon_profile.bullet_speed = 1850.0
+			weapon_profile.bullet_damage = 12
+		"pistol":
+			weapon_profile.weapon_id = "pistol"
+			weapon_profile.display_name = "9mm Pistol"
+			weapon_profile.magazine_size = 15
+			weapon_profile.reload_seconds = 1.10
+			weapon_profile.fire_interval = 0.24
+			weapon_profile.bullet_speed = 1650.0
+			weapon_profile.bullet_damage = 22
+		"knife":
+			weapon_profile.weapon_id = "knife"
+			weapon_profile.display_name = "Combat Knife"
+			weapon_profile.magazine_size = 0
+			weapon_profile.reload_seconds = 0.0
+			weapon_profile.fire_interval = 0.48
+			weapon_profile.bullet_speed = 0.0
+			weapon_profile.bullet_damage = 48
+	ammo = int(_weapon_ammo[next_weapon])
+	reserve_ammo = int(_weapon_reserve[next_weapon])
+	sprite_visual.call("set_weapon_type", "handgun" if next_weapon == "pistol" else next_weapon)
+	fire_cooldown = 0.0
+	if character_visual != null:
+		character_visual.play_state("idle", true)
+	_play_sound("reload", -13.0)
+
+func _perform_knife_attack() -> void:
+	if _melee_cooldown > 0.0:
+		return
+	var direction := (get_global_mouse_position() - global_position).normalized()
+	if direction.length_squared() < 0.001:
+		direction = Vector2.RIGHT
+	_melee_cooldown = weapon_profile.fire_interval
+	fire_cooldown = weapon_profile.fire_interval
+	sprite_visual.call("set_state", "melee", 0.42)
+	_play_sound("melee", -4.0)
+	var query := PhysicsRayQueryParameters2D.create(global_position + direction * 10.0, global_position + direction * 82.0)
+	query.collision_mask = 2
+	query.exclude = [get_rid()]
+	var hit := get_world_2d().direct_space_state.intersect_ray(query)
+	if not hit.is_empty():
+		var target: Object = hit.get("collider")
+		if target != null and target.has_method("take_damage"):
+			target.call("take_damage", weapon_profile.bullet_damage)
+
+func _play_weapon_sound(volume_db: float) -> void:
+	var audio := get_tree().get_first_node_in_group("audio_manager")
+	if audio != null and audio.has_method("play_weapon"):
+		audio.call("play_weapon", current_weapon_id, global_position, volume_db)
+	else:
+		_play_sound("gunshot", volume_db)
+
 func is_alive() -> bool:
 	return not is_dead
 
-## Fires one projectile from the weapon muzzle.
+## Fires the selected firearm or performs a short-range knife strike.
 func shoot() -> void:
 	if is_dead:
+		return
+	if current_weapon_id == "knife":
+		_perform_knife_attack()
 		return
 	if ammo <= 0 and not infinite_ammo:
 		start_reload()
@@ -141,12 +237,12 @@ func shoot() -> void:
 		var blocked_at: Vector2 = muzzle_block.get("position", global_position)
 		_spawn_weapon_effect(WeaponEffectScript.EffectKind.MUZZLE, blocked_at, (blocked_at - global_position).normalized())
 		_play_surface_impact(blocked_at, "concrete", -8.0)
-		_play_sound("gunshot", -3.0)
+		_play_weapon_sound(-3.0)
 		if not infinite_ammo:
 			ammo -= 1
 		fire_cooldown = weapon_profile.fire_interval
 		return
-	_play_sound("gunshot", -3.0)
+	_play_weapon_sound(-3.0)
 	# Scatter grows with range: tighter up close, wider at long distance.
 	const MIN_IMPACT_SCATTER_RADIUS := 12.0
 	const MAX_IMPACT_SCATTER_RADIUS := 48.0
@@ -167,11 +263,12 @@ func shoot() -> void:
 	bullet.damage = int(float(weapon_profile.bullet_damage) * damage_multiplier)
 	get_tree().current_scene.add_child(bullet)
 	_spawn_weapon_effect(WeaponEffectScript.EffectKind.MUZZLE, bullet.global_position, bullet.direction)
-	var casing_position := WeaponMountsScript.casing_world_position(global_position, facing_index, weapon_profile)
-	var casing_direction := bullet.direction
-	var casing_velocity := casing_direction.rotated(PI * 0.5 + randf_range(-0.20, 0.20)) * randf_range(210.0, 275.0)
-	casing_velocity += casing_direction * randf_range(14.0, 28.0)
-	_spawn_weapon_effect(WeaponEffectScript.EffectKind.CASING, casing_position, casing_direction, casing_velocity)
+	if current_weapon_id in ["rifle", "pistol"]:
+		var casing_position := WeaponMountsScript.casing_world_position(global_position, facing_index, weapon_profile)
+		var casing_direction := bullet.direction
+		var casing_velocity := casing_direction.rotated(PI * 0.5 + randf_range(-0.20, 0.20)) * randf_range(185.0, 245.0)
+		casing_velocity += casing_direction * randf_range(10.0, 24.0)
+		_spawn_weapon_effect(WeaponEffectScript.EffectKind.CASING, casing_position, casing_direction, casing_velocity)
 	character_visual.play_one_shot("shoot", 0.18)
 	sprite_visual.call("set_state", "shoot", 0.18)
 	if not infinite_ammo:
