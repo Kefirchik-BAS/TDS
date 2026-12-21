@@ -127,14 +127,17 @@ func shoot() -> void:
 	var facing_index: int = character_visual.current_direction
 	var aim_point := get_global_mouse_position()
 	var muzzle_position := WeaponMountsScript.muzzle_world_position(global_position, facing_index, weapon_profile)
-	var aim_vector := aim_point - muzzle_position
+	# Scatter the impact point inside a disk around the cursor, not along an angular cone.
+	const IMPACT_SCATTER_RADIUS := 58.0
+	var scatter_angle := randf() * TAU
+	var scatter_distance := sqrt(randf()) * IMPACT_SCATTER_RADIUS
+	var impact_point := aim_point + Vector2.RIGHT.rotated(scatter_angle) * scatter_distance
+	var aim_vector := impact_point - muzzle_position
 	if aim_vector.length_squared() <= 0.001:
-		aim_vector = aim_point - global_position
-	var aim_direction := aim_vector.normalized()
-	var spread_degrees := randf_range(-5.5, 5.5)
+		aim_vector = impact_point - global_position
 	bullet.global_position = muzzle_position
-	bullet.direction = aim_direction.rotated(deg_to_rad(spread_degrees))
-	bullet.max_distance = muzzle_position.distance_to(aim_point)
+	bullet.direction = aim_vector.normalized()
+	bullet.max_distance = muzzle_position.distance_to(impact_point)
 	bullet.shooter = self
 	bullet.speed = weapon_profile.bullet_speed
 	bullet.damage = int(float(weapon_profile.bullet_damage) * damage_multiplier)
