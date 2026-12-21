@@ -4,8 +4,8 @@ extends CharacterBody2D
 const SpriteCharacterScript = preload("res://scripts/sprite_character.gd")
 const CorpseScript = preload("res://scripts/enemy_corpse.gd")
 const MarkScript = preload("res://scripts/persistent_mark.gd")
-const BulletScript = preload("res://scripts/bullet.gd")
-const WeaponEffectScript = preload("res://scripts/weapon_effect.gd")
+const EnemyPerceptionScript = preload("res://scripts/enemy_perception.gd")
+const EnemyCombatScript = preload("res://scripts/enemy_combat.gd")
 signal defeated
 
 var sprite_visual: Node2D
@@ -98,39 +98,10 @@ func _physics_process(delta: float) -> void:
 	queue_redraw()
 
 func _fire_at_target() -> void:
-	if not is_instance_valid(target):
-		return
-	var direction := global_position.direction_to(target.global_position)
-	facing = direction
-	var bullet := BulletScript.new()
-	bullet.global_position = global_position + direction * 15.0
-	bullet.direction = direction
-	bullet.speed = 1080.0
-	bullet.max_distance = minf(950.0, global_position.distance_to(target.global_position) + 80.0)
-	bullet.damage = 7
-	bullet.shooter = self
-	bullet.collision_mask_override = 1
-	bullet.is_enemy_projectile = true
-	get_tree().current_scene.add_child(bullet)
-	var flash := WeaponEffectScript.new()
-	flash.kind = WeaponEffectScript.EffectKind.MUZZLE
-	flash.travel_direction = direction
-	get_tree().current_scene.add_child(flash)
-	flash.global_position = bullet.global_position
-	_play_sound("enemy_shot", -5.0)
+	EnemyCombatScript.fire(self, target)
 
 func _can_see_target() -> bool:
-	var offset := target.global_position - global_position
-	if offset.length() > vision_range:
-		return false
-	var direction := offset.normalized()
-	if facing.length_squared() > 0.01 and absf(facing.angle_to(direction)) > vision_fov * 0.5:
-		return false
-	var query := PhysicsRayQueryParameters2D.create(global_position, target.global_position)
-	query.collision_mask = 1
-	query.exclude = [get_rid()]
-	var hit := get_world_2d().direct_space_state.intersect_ray(query)
-	return hit.is_empty() or hit.get("collider") == target
+	return EnemyPerceptionScript.can_see(self, target, facing, vision_range, vision_fov)
 
 func take_damage(amount: int) -> void:
 	if amount <= 0 or health <= 0:
