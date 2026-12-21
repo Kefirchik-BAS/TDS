@@ -7,6 +7,7 @@ const BulletScript = preload("res://scripts/bullet.gd")
 const VisualScript = preload("res://scripts/character_visual.gd")
 const AssetLoader = preload("res://scripts/character_asset_loader.gd")
 const WeaponProfileScript = preload("res://scripts/weapon_profile.gd")
+const WeaponCatalogScript = preload("res://scripts/weapon_catalog.gd")
 const WeaponMountsScript = preload("res://scripts/weapon_mounts.gd")
 const WeaponEffectScript = preload("res://scripts/weapon_effect.gd")
 const PersistentMarkScript = preload("res://scripts/persistent_mark.gd")
@@ -57,11 +58,7 @@ func _ready() -> void:
 	character_visual.global_position = global_position
 	add_child(character_visual)
 	weapon_profile = WeaponProfileScript.new()
-	weapon_profile.weapon_id = "rifle"
-	weapon_profile.display_name = "Assault Rifle"
-	weapon_profile.magazine_size = MAGAZINE_SIZE
-	weapon_profile.reload_seconds = RELOAD_SECONDS
-	weapon_profile.fire_interval = 0.105
+	WeaponCatalogScript.configure(weapon_profile, "rifle")
 	ammo = _magazine_capacity()
 	if FileAccess.file_exists(CHARACTER_MANIFEST):
 		var loaded: bool = AssetLoader.apply_manifest(character_visual, CHARACTER_MANIFEST)
@@ -151,31 +148,8 @@ func switch_weapon(next_weapon: String) -> void:
 	_weapon_ammo[current_weapon_id] = ammo
 	_weapon_reserve[current_weapon_id] = reserve_ammo
 	current_weapon_id = next_weapon
-	match next_weapon:
-		"rifle":
-			weapon_profile.weapon_id = "rifle"
-			weapon_profile.display_name = "Assault Rifle"
-			weapon_profile.magazine_size = 24
-			weapon_profile.reload_seconds = 1.25
-			weapon_profile.fire_interval = 0.105
-			weapon_profile.bullet_speed = 1850.0
-			weapon_profile.bullet_damage = 12
-		"pistol":
-			weapon_profile.weapon_id = "pistol"
-			weapon_profile.display_name = "9mm Pistol"
-			weapon_profile.magazine_size = 15
-			weapon_profile.reload_seconds = 1.10
-			weapon_profile.fire_interval = 0.24
-			weapon_profile.bullet_speed = 1650.0
-			weapon_profile.bullet_damage = 22
-		"knife":
-			weapon_profile.weapon_id = "knife"
-			weapon_profile.display_name = "Combat Knife"
-			weapon_profile.magazine_size = 0
-			weapon_profile.reload_seconds = 0.0
-			weapon_profile.fire_interval = 0.48
-			weapon_profile.bullet_speed = 0.0
-			weapon_profile.bullet_damage = 48
+	if not WeaponCatalogScript.configure(weapon_profile, next_weapon):
+		return
 	ammo = int(_weapon_ammo[next_weapon])
 	reserve_ammo = int(_weapon_reserve[next_weapon])
 	sprite_visual.call("set_weapon_type", "handgun" if next_weapon == "pistol" else next_weapon)
