@@ -14,6 +14,7 @@ scenes/
 scripts/
   player_movement.gd        Player world-axis locomotion and footsteps
   player_health.gd          Player health, death state and invulnerability
+  weapon_inventory.gd       Per-weapon loaded/reserve ammunition pools
   enemy_perception.gd       Guard field-of-view and line-of-sight queries
   enemy_combat.gd           Guard projectile and muzzle-effect creation
   main.gd                   Session composition, actor spawning, session counters
@@ -75,7 +76,12 @@ Weapon statistics previously lived inside a `match` statement in `player.gd`. `W
 - `EnemyPerception` performs range, field-of-view and wall line-of-sight checks.
 - `EnemyCombat` creates guard projectiles and muzzle effects. The enemy AI still decides when to patrol, pursue and fire.
 
-### 5. Documentation corrected
+### 5. Weapon ammunition state extracted
+
+- `WeaponInventory` owns the independent loaded/reserve ammunition pools for rifle, pistol and knife.
+- The player actor exposes compatibility properties used by the HUD while inventory state is stored in the dedicated component.
+
+### 6. Documentation corrected
 
 The previous README described procedural sound synthesis and claimed recorded samples and weapon variety were absent. It also omitted current controls and systems. The README now reflects the implemented code and explicitly distinguishes CI validation from gameplay testing.
 
@@ -112,7 +118,7 @@ The previous README described procedural sound synthesis and claimed recorded sa
 
 ## Suggested next sequence
 
-1. Extract player weapon inventory, switching, firing and reload into a combat component.
+1. Extract player weapon switching, firing and reload operations into a combat component; ammunition storage is now separated.
 2. Separate enemy patrol/pursuit decision-making from enemy presentation and damage lifecycle.
 3. Separate debug controls from HUD presentation.
 4. Introduce a surface-query interface and a shared character-renderer interface.
