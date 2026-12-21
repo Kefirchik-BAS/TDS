@@ -37,6 +37,7 @@ func _ready() -> void:
 		angular_velocity = randf_range(-17.0, 17.0)
 		z_index = 1
 		z_as_relative = false
+		queue_redraw()
 		return
 	z_index = 20
 	rotation = travel_direction.angle()
