@@ -26,7 +26,7 @@ var _combat_ambience_active := false
 func _ready() -> void:
 	add_to_group("audio_manager")
 	_rng.randomize()
-	for sound_name in ["gunshot", "impact", "footstep", "reload", "alert", "hit", "melee", "enemy_shot", "glass_break", "wood_break", "metal_break", "footstep_wood", "footstep_metal", "footstep_gravel", "weapon_swap"]:
+	for sound_name in ["gunshot", "impact", "footstep", "reload", "alert", "hit", "melee", "enemy_shot", "glass_break", "wood_break", "metal_break", "footstep_wood", "footstep_metal", "footstep_gravel", "weapon_swap", "glass_hit", "wood_hit"]:
 		_streams[sound_name] = _build_stream(sound_name)
 	for path in WEAPON_SOUNDS:
 		var stream := load(path) as AudioStream
@@ -111,8 +111,14 @@ func play_footstep(surface: String, at: Vector2, volume_db: float = -12.0, runni
 
 func play_surface_impact(surface: String, at: Vector2, volume_db: float = -7.0) -> void:
 	var stream: AudioStream = _impact_generic if _impact_generic != null else _streams["impact"]
-	if surface == "metal" and _impact_metal != null:
-		stream = _impact_metal
+	match surface:
+		"metal":
+			if _impact_metal != null:
+				stream = _impact_metal
+		"glass":
+			stream = _streams["glass_hit"]
+		"wood":
+			stream = _streams["wood_hit"]
 	_play_stream_at(stream, at, volume_db)
 
 func _play_stream_at(stream: AudioStream, at: Vector2, volume_db: float) -> void:
@@ -148,6 +154,8 @@ func _build_stream(kind: String) -> AudioStreamWAV:
 		"footstep_metal": duration = 0.14
 		"footstep_gravel": duration = 0.16
 		"weapon_swap": duration = 0.20
+		"glass_hit": duration = 0.11
+		"wood_hit": duration = 0.13
 	var count := int(SAMPLE_RATE * duration)
 	var bytes := PackedByteArray()
 	bytes.resize(count * 2)
@@ -218,6 +226,14 @@ func _build_stream(kind: String) -> AudioStreamWAV:
 				envelope = exp(-t * 15.0)
 				phase += TAU * (320.0 if t < 0.09 else 610.0) / SAMPLE_RATE
 				sample = (noise * 0.32 + sin(phase) * 0.68) * envelope
+			"glass_hit":
+				envelope = exp(-t * 34.0)
+				phase += TAU * 1450.0 / SAMPLE_RATE
+				sample = (noise * 0.68 + sin(phase) * 0.32) * envelope
+			"wood_hit":
+				envelope = exp(-t * 28.0)
+				phase += TAU * 230.0 / SAMPLE_RATE
+				sample = (noise * 0.62 + sin(phase) * 0.38) * envelope
 		var pcm := int(clampi(int(sample * 30000.0), -32768, 32767))
 		bytes.encode_s16(i * 2, pcm)
 	var stream := AudioStreamWAV.new()
