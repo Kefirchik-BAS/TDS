@@ -8,9 +8,10 @@ const EffectsManagerScript = preload("res://scripts/persistent_effects.gd")
 var direction := Vector2.RIGHT
 var speed := 1850.0
 var damage := 25
-var lifetime := 1.15
+var max_distance := 1800.0
 var shooter: CollisionObject2D
 var _spent := false
+var _distance_travelled := 0.0
 
 func _ready() -> void:
 	if direction.length_squared() > 0.001:
@@ -23,7 +24,12 @@ func _ready() -> void:
 func _physics_process(delta: float) -> void:
 	if _spent:
 		return
-	var travel := direction.normalized() * speed * delta
+	var remaining_distance := maxf(0.0, max_distance - _distance_travelled)
+	if remaining_distance <= 0.01:
+		queue_free()
+		return
+	var travel_distance := minf(speed * delta, remaining_distance)
+	var travel := direction.normalized() * travel_distance
 	if travel.length_squared() > 0.0001:
 		var query := PhysicsRayQueryParameters2D.create(global_position, global_position + travel)
 		query.collision_mask = 3
@@ -39,9 +45,9 @@ func _physics_process(delta: float) -> void:
 			_handle_impact(hit)
 			return
 		global_position += travel
-	lifetime -= delta
-	if lifetime <= 0.0:
-		queue_free()
+		_distance_travelled += travel.length()
+		if _distance_travelled >= max_distance - 0.01:
+			queue_free()
 
 func _handle_impact(hit: Dictionary) -> void:
 	if _spent:
