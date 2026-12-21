@@ -26,7 +26,7 @@ var _combat_ambience_active := false
 func _ready() -> void:
 	add_to_group("audio_manager")
 	_rng.randomize()
-	for sound_name in ["gunshot", "impact", "footstep", "reload", "alert", "hit"]:
+	for sound_name in ["gunshot", "impact", "footstep", "reload", "alert", "hit", "melee"]:
 		_streams[sound_name] = _build_stream(sound_name)
 	for path in WEAPON_SOUNDS:
 		var stream := load(path) as AudioStream
@@ -83,6 +83,14 @@ func play(sound_name: String, at: Vector2 = Vector2.ZERO, volume_db: float = 0.0
 		stream = _footstep_streams[_rng.randi_range(0, _footstep_streams.size() - 1)]
 	_play_stream_at(stream, at, volume_db)
 
+func play_weapon(weapon_id: String, at: Vector2, volume_db: float = 0.0) -> void:
+	var stream: AudioStream = _streams["gunshot"]
+	if weapon_id == "pistol" and _weapon_streams.size() > 1:
+		stream = _weapon_streams[1]
+	elif weapon_id == "rifle" and not _weapon_streams.is_empty():
+		stream = _weapon_streams[0]
+	_play_stream_at(stream, at, volume_db)
+
 func play_footstep(surface: String, at: Vector2, volume_db: float = -12.0, running: bool = false) -> void:
 	var stream: AudioStream = _footstep_concrete if _footstep_concrete != null else _streams["footstep"]
 	match surface:
@@ -132,6 +140,7 @@ func _build_stream(kind: String) -> AudioStreamWAV:
 		"reload": duration = 0.28
 		"alert": duration = 0.34
 		"hit": duration = 0.18
+		"melee": duration = 0.22
 	var count := int(SAMPLE_RATE * duration)
 	var bytes := PackedByteArray()
 	bytes.resize(count * 2)
@@ -166,6 +175,10 @@ func _build_stream(kind: String) -> AudioStreamWAV:
 				envelope = exp(-t * 21.0)
 				phase += TAU * 165.0 / SAMPLE_RATE
 				sample = (noise * 0.6 + sin(phase) * 0.4) * envelope
+			"melee":
+				envelope = exp(-t * 17.0)
+				phase += TAU * (210.0 - 95.0 * t) / SAMPLE_RATE
+				sample = (noise * 0.72 + sin(phase) * 0.28) * envelope
 		var pcm := int(clampi(int(sample * 30000.0), -32768, 32767))
 		bytes.encode_s16(i * 2, pcm)
 	var stream := AudioStreamWAV.new()
