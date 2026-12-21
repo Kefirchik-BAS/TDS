@@ -220,25 +220,17 @@ func _add_wall(at: Vector2, dimensions: Vector2) -> void:
 	add_child(wall)
 
 func _add_industrial_lights() -> void:
+	var soft_light_texture := load("res://assets/vfx/soft_radial_light.svg") as Texture2D
 	for at in [Vector2(-900,-570), Vector2(-300,-600), Vector2(850,-650), Vector2(1050,380), Vector2(0,0), Vector2(-900,650), Vector2(600,700)]:
 		var light := PointLight2D.new()
 		light.position = at
-		light.energy = 0.72
-		light.texture_scale = 2.8
+		light.color = Color(1.0, 0.82, 0.62, 1.0)
+		light.energy = 0.48
+		light.texture_scale = 3.2
+		light.blend_mode = Light2D.BLEND_MODE_ADD
 		light.shadow_enabled = true
 		light.shadow_filter = Light2D.SHADOW_FILTER_PCF5
-		var gradient := Gradient.new()
-		gradient.set_color(0, Color(1.0, 0.88, 0.68, 0.72))
-		gradient.add_point(0.35, Color(1.0, 0.76, 0.48, 0.26))
-		gradient.set_color(1, Color(1.0, 0.65, 0.35, 0.0))
-		var texture := GradientTexture2D.new()
-		texture.width = 128
-		texture.height = 128
-		texture.fill = GradientTexture2D.FILL_RADIAL
-		texture.fill_from = Vector2(0.5, 0.5)
-		texture.fill_to = Vector2(1.0, 0.5)
-		texture.gradient = gradient
-		light.texture = texture
+		light.texture = soft_light_texture
 		add_child(light)
 
 func _add_object(at: Vector2, kind: String, dimensions: Vector2) -> void:
