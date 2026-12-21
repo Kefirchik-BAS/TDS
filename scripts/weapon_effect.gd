@@ -21,7 +21,7 @@ func _ready() -> void:
 		linear_damp = 3.8
 		angular_damp = 5.5
 		can_sleep = true
-		continuous_cd = true
+		continuous_cd = RigidBody2D.CCD_MODE_CAST_RAY
 		var material := PhysicsMaterial.new()
 		material.friction = 0.9
 		material.bounce = 0.16
