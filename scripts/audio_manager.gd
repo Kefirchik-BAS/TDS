@@ -92,6 +92,10 @@ const SOUND_FILES := {
 	"metal_hit": [
 		"res://assets/audio/foley/impact_metal_light.ogg",
 		"res://assets/audio/foley/impact_metal_heavy.ogg"
+	],
+	"casing_impact": [
+		"res://assets/audio/foley/impact_metal_light.ogg",
+		"res://assets/audio/foley/metal_click.ogg"
 	]
 }
 var _sound_variants: Dictionary = {}
@@ -195,6 +199,10 @@ func play_surface_impact(surface: String, at: Vector2, volume_db: float = -7.0) 
 		"wood":
 			key = "wood_hit"
 	_play_stream_at(_pick_stream(_sound_variants.get(key, [])), at, volume_db)
+
+## Plays a quiet metallic clink when an ejected casing strikes or settles.
+func play_casing_impact(at: Vector2, volume_db: float = -25.0) -> void:
+	_play_stream_at(_pick_stream(_sound_variants.get("casing_impact", [])), at, volume_db)
 
 func _pick_stream(variants: Array) -> AudioStream:
 	if variants.is_empty():
