@@ -21,10 +21,16 @@ const RIFLE_MUZZLE_SOURCE := Vector2(130.0, 46.0)
 const RIFLE_CASING_SOURCE := Vector2(24.0, 42.0)
 
 func get_muzzle_offset(direction_index: int) -> Vector2:
-	return _get_vector(muzzle_offsets, direction_index, RIFLE_MUZZLE_SOURCE * SOURCE_RIG_SCALE)
+	var fallback := RIFLE_MUZZLE_SOURCE
+	if weapon_id == "pistol":
+		fallback = Vector2(102.0, 33.0)
+	return _get_vector(muzzle_offsets, direction_index, fallback * SOURCE_RIG_SCALE)
 
 func get_casing_offset(direction_index: int) -> Vector2:
-	return _get_vector(casing_offsets, direction_index, RIFLE_CASING_SOURCE * SOURCE_RIG_SCALE)
+	var fallback := RIFLE_CASING_SOURCE
+	if weapon_id == "pistol":
+		fallback = Vector2(22.0, 30.0)
+	return _get_vector(casing_offsets, direction_index, fallback * SOURCE_RIG_SCALE)
 
 func get_muzzle_direction(direction_index: int) -> Vector2:
 	return _get_vector(muzzle_directions, direction_index, Vector2.RIGHT).normalized()
