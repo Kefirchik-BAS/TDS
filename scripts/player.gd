@@ -131,7 +131,7 @@ func shoot() -> void:
 	if aim_vector.length_squared() <= 0.001:
 		aim_vector = aim_point - global_position
 	var aim_direction := aim_vector.normalized()
-	var spread_degrees := randf_range(-0.55, 0.55)
+	var spread_degrees := randf_range(-2.2, 2.2)
 	bullet.global_position = muzzle_position
 	bullet.direction = aim_direction.rotated(deg_to_rad(spread_degrees))
 	bullet.max_distance = muzzle_position.distance_to(aim_point)

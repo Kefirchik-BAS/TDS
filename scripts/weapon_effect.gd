@@ -17,13 +17,13 @@ func _ready() -> void:
 		collision_layer = 0
 		collision_mask = 3
 		gravity_scale = 0.0
-		linear_damp = 0.75
-		angular_damp = 1.15
+		linear_damp = 2.8
+		angular_damp = 2.2
 		can_sleep = true
 		continuous_cd = RigidBody2D.CCD_MODE_CAST_RAY
 		var material := PhysicsMaterial.new()
-		material.friction = 0.42
-		material.bounce = 0.22
+		material.friction = 0.88
+		material.bounce = 0.08
 		physics_material_override = material
 		var collision := CollisionShape2D.new()
 		var shape := RectangleShape2D.new()

@@ -2,6 +2,8 @@ extends CharacterBody2D
 ## Guard AI: patrol route, directional vision cone, wall occlusion and pursuit.
 
 const SpriteCharacterScript = preload("res://scripts/sprite_character.gd")
+const CorpseScript = preload("res://scripts/enemy_corpse.gd")
+const MarkScript = preload("res://scripts/persistent_mark.gd")
 signal defeated
 
 var sprite_visual: Node2D
@@ -120,6 +122,7 @@ func take_damage(amount: int) -> void:
 		search_timer = 5.0
 	if health == 0:
 		defeated.emit()
+		_create_corpse()
 		queue_free()
 	else:
 		queue_redraw()
@@ -143,3 +146,18 @@ func _play_sound(sound_name: String, volume_db: float = 0.0) -> void:
 	var audio := get_tree().get_first_node_in_group("audio_manager")
 	if audio != null:
 		audio.play(sound_name, global_position, volume_db)
+
+func _create_corpse() -> void:
+	var corpse := CorpseScript.new()
+	corpse.rotation = facing.angle() + PI * 0.5
+	get_tree().current_scene.add_child(corpse)
+	corpse.global_position = global_position
+	var effects := get_tree().get_first_node_in_group("persistent_effects")
+	if effects != null:
+		effects.add_mark(MarkScript.MarkKind.PUDDLE, global_position, Vector2.UP, 1.0)
+	else:
+		var manager := Node2D.new()
+		manager.name = "PersistentEffects"
+		manager.set_script(preload("res://scripts/persistent_effects.gd"))
+		get_tree().current_scene.add_child(manager)
+		manager.call_deferred("add_mark", MarkScript.MarkKind.PUDDLE, global_position, Vector2.UP, 1.0)
