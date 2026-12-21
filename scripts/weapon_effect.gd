@@ -9,6 +9,7 @@ var velocity := Vector2.ZERO
 var shooter: CollisionObject2D
 var _slow_time := 0.0
 var _settled := false
+var _flight_elapsed := 0.0
 
 func _ready() -> void:
 	if kind == EffectKind.CASING:
@@ -31,9 +32,11 @@ func _ready() -> void:
 		if is_instance_valid(shooter):
 			add_collision_exception_with(shooter)
 		linear_velocity = velocity
-		angular_velocity = randf_range(-18.0, 18.0)
-		# Spent brass rests on the floor and must stay below the character sprites.
-		z_index = 0
+		# Keep the casing aligned with the bolt during its initial visible ejection.
+		rotation = travel_direction.angle()
+		angular_velocity = 0.0
+		# The casing briefly passes over the weapon, then drops to the floor layer.
+		z_index = 30
 		z_as_relative = false
 		queue_redraw()
 		return
@@ -52,6 +55,9 @@ func _ready() -> void:
 	queue_redraw()
 func _physics_process(delta: float) -> void:
 	if kind == EffectKind.CASING:
+		_flight_elapsed += delta
+		if _flight_elapsed >= 1.0 and z_index != 0:
+			z_index = 0
 		if _settled:
 			return
 		if linear_velocity.length() < 7.0 and absf(angular_velocity) < 1.2:
