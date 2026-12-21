@@ -20,6 +20,8 @@ var _upper: AnimatedSprite2D
 var _feet: AnimatedSprite2D
 
 func _ready() -> void:
+	# Source frames are ~253 px wide; scale the complete rig to the existing game-world character size.
+	scale = Vector2(0.42, 0.42)
 	_upper = AnimatedSprite2D.new()
 	_upper.name = "UpperBody"
 	_upper.centered = true
