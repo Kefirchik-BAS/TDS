@@ -22,7 +22,7 @@ func _ready() -> void:
 	arena_builder = ArenaBuilderScript.new()
 	arena_builder.name = "Arena"
 	add_child(arena_builder)
-	arena_builder.build()
+	arena_builder.call("build")
 	audio_manager = Node.new()
 	audio_manager.name = "AudioManager"
 	audio_manager.set_script(load("res://scripts/audio_manager.gd"))
@@ -51,7 +51,7 @@ func _process(delta: float) -> void:
 
 func get_surface_material_at(at: Vector2) -> String:
 	if is_instance_valid(arena_builder):
-		return arena_builder.get_surface_material_at(at)
+		return str(arena_builder.call("get_surface_material_at", at))
 	return "concrete"
 
 func _spawn_player() -> void:
