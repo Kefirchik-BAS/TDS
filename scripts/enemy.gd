@@ -110,6 +110,7 @@ func _fire_at_target() -> void:
 	bullet.damage = 7
 	bullet.shooter = self
 	bullet.collision_mask_override = 1
+	bullet.is_enemy_projectile = true
 	get_tree().current_scene.add_child(bullet)
 	var flash := WeaponEffectScript.new()
 	flash.kind = WeaponEffectScript.EffectKind.MUZZLE
