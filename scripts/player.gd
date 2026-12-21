@@ -80,7 +80,8 @@ func _physics_process(delta: float) -> void:
 		aim_direction = aim_direction.normalized()
 	var forward_input := float(Input.is_action_pressed("move_up")) - float(Input.is_action_pressed("move_down"))
 	var strafe_input := float(Input.is_action_pressed("move_right")) - float(Input.is_action_pressed("move_left"))
-	var input_vector := (aim_direction * forward_input + aim_direction.rotated(PI * 0.5) * strafe_input).normalized() if absf(forward_input) + absf(strafe_input) > 0.0 else Vector2.ZERO
+	var strafe_basis := aim_direction.rotated(-PI * 0.5 if aim_direction.y > 0.0 else PI * 0.5)
+	var input_vector := (aim_direction * forward_input + strafe_basis * strafe_input).normalized() if absf(forward_input) + absf(strafe_input) > 0.0 else Vector2.ZERO
 	var is_running := Input.is_key_pressed(KEY_SHIFT)
 	velocity = input_vector * (RUN_SPEED if is_running else WALK_SPEED)
 	move_and_slide()
@@ -266,8 +267,9 @@ func shoot() -> void:
 	if current_weapon_id in ["rifle", "pistol"]:
 		var casing_position := WeaponMountsScript.casing_world_position(global_position, facing_index, weapon_profile)
 		var casing_direction := bullet.direction
-		var casing_velocity := casing_direction.rotated(PI * 0.5 + randf_range(-0.20, 0.20)) * randf_range(185.0, 245.0)
-		casing_velocity += casing_direction * randf_range(10.0, 24.0)
+		var ejection_angle := casing_direction.angle() + randf_range(0.55, 2.55) * (1.0 if randf() > 0.5 else -1.0)
+		var casing_velocity := Vector2.RIGHT.rotated(ejection_angle) * randf_range(135.0, 285.0)
+		casing_velocity += casing_direction * randf_range(-18.0, 34.0)
 		_spawn_weapon_effect(WeaponEffectScript.EffectKind.CASING, casing_position, casing_direction, casing_velocity)
 	character_visual.play_one_shot("shoot", 0.18)
 	sprite_visual.call("set_state", "shoot", 0.18)
