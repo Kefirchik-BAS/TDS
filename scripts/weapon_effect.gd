@@ -65,6 +65,10 @@ func _physics_process(delta: float) -> void:
 			z_index = 0
 		if _settled:
 			return
+		# In the top-down plane there is no gravity/floor contact; play the brass
+		# clink once its initial slide has visibly slowed, unless a wall hit it first.
+		if not _casing_sound_played and _flight_elapsed >= 0.55 and linear_velocity.length() < 45.0:
+			_play_casing_impact()
 		if linear_velocity.length() < 7.0 and absf(angular_velocity) < 1.2:
 			_slow_time += delta
 		else:
