@@ -39,12 +39,12 @@ func _process(delta: float) -> void:
 	if cheat_label:
 		cheat_label.text = "F1 — DEBUG MENU\nF2 — Heal\nF3 — Infinite ammo: %s\nF4 — Spawn target\nF5 — Restart\nF6 — Test explosion\nF7 — Test sound\nF11 — Fullscreen" % ("ON" if player.infinite_ammo else "OFF")
 
-func _unhandled_input(event: InputEvent) -> void:
+func _input(event: InputEvent) -> void:
 	if not (event is InputEventKey and event.pressed and not event.echo):
 		return
 	match event.keycode:
 		KEY_ESCAPE:
-			if not player.is_dead:
+			if is_instance_valid(player) and not player.is_dead:
 				_toggle_pause()
 			get_viewport().set_input_as_handled()
 		KEY_F1:
