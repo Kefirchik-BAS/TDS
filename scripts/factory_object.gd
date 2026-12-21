@@ -3,10 +3,14 @@ extends StaticBody2D
 
 var kind := "crate"
 var dimensions := Vector2(56, 48)
+var health := 45
+var max_health := 45
 
 func _ready() -> void:
-	var surface := "wood" if kind == "crate" or kind == "pallet" else "metal"
+	var surface := "wood" if kind in ["crate", "pallet"] else ("glass" if kind == "glass" else "metal")
 	set_meta("surface_material", surface)
+	health = 1 if kind == "glass" else (60 if kind == "barrel" else (100 if kind == "machine" or kind == "tank" else 45))
+	max_health = health
 	collision_layer = 1
 	collision_mask = 0
 	var collision := CollisionShape2D.new()
@@ -17,10 +21,27 @@ func _ready() -> void:
 	z_index = 1
 	queue_redraw()
 
+func take_damage(amount: int) -> void:
+	if amount <= 0 or health <= 0:
+		return
+	health = maxi(0, health - amount)
+	if health == 0:
+		var audio := get_tree().get_first_node_in_group("audio_manager")
+		if audio != null:
+			audio.call("play", "glass_break" if kind == "glass" else "wood_break" if kind in ["crate", "pallet"] else "metal_break", global_position, -3.0)
+		queue_free()
+	else:
+		queue_redraw()
+
 func _draw() -> void:
 	var half := dimensions * 0.5
 	draw_rect(Rect2(Vector2(-half.x+3,-half.y+5), dimensions), Color(0.01,0.015,0.012,0.38))
 	match kind:
+		"glass":
+			draw_rect(Rect2(-half, dimensions), Color(0.36, 0.62, 0.67, 0.28))
+			draw_rect(Rect2(-half + Vector2(3,3), dimensions - Vector2(6,6)), Color(0.62, 0.83, 0.84, 0.22), false, 2.0)
+			draw_line(Vector2(-half.x+5,-half.y+5), Vector2(half.x-5,half.y-5), Color(0.82,0.94,0.92,0.72), 1.5)
+			draw_line(Vector2(half.x-5,-half.y+5), Vector2(-half.x+5,half.y-5), Color(0.82,0.94,0.92,0.72), 1.5)
 		"barrel":
 			draw_circle(Vector2.ZERO, minf(half.x,half.y), Color("#27302d"))
 			draw_circle(Vector2.ZERO, minf(half.x,half.y)-3, Color("#68736b"))
