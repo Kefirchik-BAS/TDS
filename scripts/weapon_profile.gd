@@ -32,6 +32,24 @@ func get_casing_offset(direction_index: int) -> Vector2:
 		fallback = Vector2(22.0, 30.0)
 	return _get_vector(casing_offsets, direction_index, fallback * SOURCE_RIG_SCALE)
 
+func get_muzzle_offset_for_direction(direction: Vector2) -> Vector2:
+	var index := int(round(fposmod(direction.angle(), TAU) / TAU * 32.0)) % 32
+	if muzzle_offsets.size() == 32:
+		return muzzle_offsets[index]
+	var fallback := RIFLE_MUZZLE_SOURCE
+	if weapon_id == "pistol":
+		fallback = Vector2(102.0, 33.0)
+	return fallback.rotated(direction.angle()) * SOURCE_RIG_SCALE
+
+func get_casing_offset_for_direction(direction: Vector2) -> Vector2:
+	var index := int(round(fposmod(direction.angle(), TAU) / TAU * 32.0)) % 32
+	if casing_offsets.size() == 32:
+		return casing_offsets[index]
+	var fallback := RIFLE_CASING_SOURCE
+	if weapon_id == "pistol":
+		fallback = Vector2(22.0, 30.0)
+	return fallback.rotated(direction.angle()) * SOURCE_RIG_SCALE
+
 func get_muzzle_direction(direction_index: int) -> Vector2:
 	return _get_vector(muzzle_directions, direction_index, Vector2.RIGHT).normalized()
 
