@@ -1,24 +1,84 @@
 extends Node
-## Browser-safe procedural sound effects. Uses non-positional players on Master.
-
+## Loads CC0 combat audio assets with procedural fallbacks for missing actions.
 const SAMPLE_RATE := 22050
+const WEAPON_SOUNDS := [
+	"res://assets/audio/weapons/rifle_556.mp3",
+	"res://assets/audio/weapons/pistol_9mm.mp3",
+	"res://assets/audio/weapons/shotgun_12ga.mp3",
+	"res://assets/audio/weapons/smg_9mm.mp3",
+	"res://assets/audio/weapons/suppressed.mp3"
+]
+const FOOTSTEP_SOUNDS := [
+	"res://assets/audio/foley/footstep_grass.ogg",
+	"res://assets/audio/foley/footstep_concrete.ogg"
+]
 var _streams: Dictionary = {}
 var _rng := RandomNumberGenerator.new()
+var _ambience_player: AudioStreamPlayer
+var _weapon_streams: Array[AudioStream] = []
+var _footstep_streams: Array[AudioStream] = []
 
 func _ready() -> void:
 	add_to_group("audio_manager")
 	_rng.randomize()
 	for sound_name in ["gunshot", "impact", "footstep", "reload", "alert", "hit"]:
 		_streams[sound_name] = _build_stream(sound_name)
+	for path in WEAPON_SOUNDS:
+		var stream := load(path) as AudioStream
+		if stream != null:
+			_weapon_streams.append(stream)
+	for path in FOOTSTEP_SOUNDS:
+		var stream := load(path) as AudioStream
+		if stream != null:
+			_footstep_streams.append(stream)
+	if not _weapon_streams.is_empty():
+		_streams["gunshot"] = _weapon_streams[0]
+	if not _footstep_streams.is_empty():
+		_streams["footstep"] = _footstep_streams[0]
+	_start_ambience()
 
-func play(sound_name: String, _at: Vector2 = Vector2.ZERO, volume_db: float = 0.0) -> void:
+func _start_ambience() -> void:
+	var stream := load("res://assets/audio/ambience/bed_quiet.mp3") as AudioStreamMP3
+	if stream == null:
+		return
+	stream.loop = true
+	_ambience_player = AudioStreamPlayer.new()
+	_ambience_player.name = "AmbientBed"
+	_ambience_player.stream = stream
+	_ambience_player.volume_db = -22.0
+	add_child(_ambience_player)
+	_ambience_player.play()
+
+func set_combat_ambience(active: bool) -> void:
+	if _ambience_player == null:
+		return
+	if active:
+		var combat := load("res://assets/audio/ambience/bed_contact.mp3") as AudioStreamMP3
+		if combat != null:
+			combat.loop = true
+			_ambience_player.stream = combat
+	else:
+		var quiet := load("res://assets/audio/ambience/bed_quiet.mp3") as AudioStreamMP3
+		if quiet != null:
+			quiet.loop = true
+		_ambience_player.stream = quiet
+	_ambience_player.play()
+
+func play(sound_name: String, at: Vector2 = Vector2.ZERO, volume_db: float = 0.0) -> void:
 	if not _streams.has(sound_name):
 		push_warning("AudioManager: unknown sound: " + sound_name)
 		return
-	var player := AudioStreamPlayer.new()
-	player.stream = _streams[sound_name]
+	var stream: AudioStream = _streams[sound_name]
+	if sound_name == "gunshot" and not _weapon_streams.is_empty():
+		stream = _weapon_streams[_rng.randi_range(0, _weapon_streams.size() - 1)]
+	elif sound_name == "footstep" and not _footstep_streams.is_empty():
+		stream = _footstep_streams[_rng.randi_range(0, _footstep_streams.size() - 1)]
+	var player := AudioStreamPlayer2D.new()
+	player.stream = stream
 	player.bus = "Master"
 	player.volume_db = volume_db
+	player.global_position = at
+	player.max_distance = 1200.0
 	add_child(player)
 	player.finished.connect(player.queue_free)
 	player.play()
