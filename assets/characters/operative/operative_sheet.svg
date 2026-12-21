@@ -1,15 +1,25 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="384" height="480" viewBox="0 0 384 480">
-<defs><g id="body">
-<ellipse cx="48" cy="52" rx="23" ry="37" fill="#101611" opacity=".24"/>
-<path d="M38 57 L35 79 Q36 85 43 84 L46 61Z M51 61 L54 79 Q55 85 62 84 L58 57Z" fill="#343d34" stroke="#171e18" stroke-width="1.5"/>
-<path d="M35 77 L45 77 L46 86 L34 86Z M53 77 L63 77 L64 86 L52 86Z" fill="#171e19"/>
-<path d="M38 24 L25 31 L13 43 L17 48 L31 39 L43 34Z M58 24 L71 31 L83 43 L79 48 L65 39 L53 34Z" fill="#59644f" stroke="#202820" stroke-width="1.5"/>
-<circle cx="15" cy="46" r="4" fill="#b58c70"/><circle cx="81" cy="46" r="4" fill="#b58c70"/>
-<path d="M36 21 Q48 15 60 21 L64 57 Q59 65 48 65 Q37 65 32 57Z" fill="#68765e" stroke="#202820" stroke-width="2"/>
-<path d="M38 26 Q48 22 58 26 L57 55 Q48 60 39 55Z" fill="#46594b"/>
-<path d="M40 34 L56 34 M40 48 L56 48" stroke="#879078" stroke-width="1" opacity=".65"/>
-<ellipse cx="48" cy="13" rx="9" ry="10" fill="#303b34" stroke="#151d18" stroke-width="2"/>
-<path d="M41 11 Q48 4 55 11" fill="none" stroke="#76816a" stroke-width="1.5"/>
+<defs><g id="rifleman">
+  <ellipse cx="48" cy="50" rx="43" ry="25" fill="#080d0a" opacity=".28"/>
+  <path d="M37 39 L27 31 L14 28 L7 32 L12 39 L29 46 L39 49 Z" fill="#354132" stroke="#1b241c" stroke-width="1.8"/>
+  <path d="M37 57 L27 65 L14 68 L7 64 L12 57 L29 50 L39 47 Z" fill="#354132" stroke="#1b241c" stroke-width="1.8"/>
+  <path d="M14 28 L6 28 L2 34 L10 40 L17 37 Z M14 68 L6 68 L2 62 L10 56 L17 59 Z" fill="#171e19" stroke="#0d130f" stroke-width="1.5"/>
+  <path d="M27 34 Q37 25 52 29 L65 37 L66 59 Q53 68 37 63 L27 56 Z" fill="#66745b" stroke="#202a21" stroke-width="2"/>
+  <path d="M34 36 Q45 31 57 36 L59 57 Q47 62 35 56 Z" fill="#455744"/>
+  <path d="M38 40 L56 40 M37 51 L57 51" stroke="#879078" stroke-width="1.2" opacity=".65"/>
+  <path d="M49 34 L59 30 L72 34 L77 40 L72 45 L61 42 L54 46 Z M49 62 L59 66 L72 62 L77 56 L72 51 L61 54 L54 50 Z" fill="#59664f" stroke="#202820" stroke-width="1.6"/>
+  <path d="M71 37 L79 39 L81 43 L75 46 L70 43 Z M71 59 L79 57 L81 53 L75 50 L70 53 Z" fill="#b58c70" stroke="#493d32" stroke-width="1"/>
+  <ellipse cx="25" cy="49" rx="11" ry="12" fill="#303b34" stroke="#151d18" stroke-width="2"/>
+  <path d="M17 45 Q25 37 33 45" fill="none" stroke="#78836d" stroke-width="1.6"/>
+  <path d="M19 54 Q25 58 31 54" fill="none" stroke="#1b241c" stroke-width="1.2"/>
+  <path d="M70 46 L92 46 L94 49 L92 52 L70 52 Z" fill="#171c19" stroke="#080d0a" stroke-width="1"/>
+  <path d="M72 47 L90 47 L90 48 L72 48 Z" fill="#68715f"/>
+  <path d="M75 51 L81 51 L79 57 L75 57 Z" fill="#252c24"/>
+  <path d="M84 44 L88 44 L88 54 L84 54 Z" fill="#343b31"/>
 </g></defs>
-<g transform="translate(0 0)"><use href="#body"/></g><g transform="translate(96 0)"><use href="#body"/></g><g transform="translate(192 0)"><use href="#body"/></g><g transform="translate(288 0)"><use href="#body"/></g><g transform="translate(0 96)"><use href="#body"/></g><g transform="translate(96 96)"><use href="#body"/></g><g transform="translate(192 96)"><use href="#body"/></g><g transform="translate(288 96)"><use href="#body"/></g><g transform="translate(0 192)"><use href="#body"/></g><g transform="translate(96 192)"><use href="#body"/></g><g transform="translate(192 192)"><use href="#body"/></g><g transform="translate(288 192)"><use href="#body"/></g><g transform="translate(0 288)"><use href="#body"/></g><g transform="translate(96 288)"><use href="#body"/></g><g transform="translate(192 288)"><use href="#body"/></g><g transform="translate(288 288)"><use href="#body"/></g><g transform="translate(0 384)"><use href="#body"/></g><g transform="translate(96 384)"><use href="#body"/></g><g transform="translate(192 384)"><use href="#body"/></g><g transform="translate(288 384)"><use href="#body"/></g>
+<g><use href="#rifleman"/></g><g transform="translate(96 0)"><use href="#rifleman"/></g><g transform="translate(192 0)"><use href="#rifleman"/></g><g transform="translate(288 0)"><use href="#rifleman"/></g>
+<g transform="translate(0 96)"><use href="#rifleman"/></g><g transform="translate(96 96)"><use href="#rifleman"/></g><g transform="translate(192 96)"><use href="#rifleman"/></g><g transform="translate(288 96)"><use href="#rifleman"/></g>
+<g transform="translate(0 192)"><use href="#rifleman"/></g><g transform="translate(96 192)"><use href="#rifleman"/></g><g transform="translate(192 192)"><use href="#rifleman"/></g><g transform="translate(288 192)"><use href="#rifleman"/></g>
+<g transform="translate(0 288)"><use href="#rifleman"/></g><g transform="translate(96 288)"><use href="#rifleman"/></g><g transform="translate(192 288)"><use href="#rifleman"/></g><g transform="translate(288 288)"><use href="#rifleman"/></g>
+<g transform="translate(0 384)"><use href="#rifleman"/></g><g transform="translate(96 384)"><use href="#rifleman"/></g><g transform="translate(192 384)"><use href="#rifleman"/></g><g transform="translate(288 384)"><use href="#rifleman"/></g>
 </svg>

@@ -131,7 +131,7 @@ func shoot() -> void:
 	if aim_vector.length_squared() <= 0.001:
 		aim_vector = aim_point - global_position
 	var aim_direction := aim_vector.normalized()
-	var spread_degrees := randf_range(-2.2, 2.2)
+	var spread_degrees := randf_range(-5.5, 5.5)
 	bullet.global_position = muzzle_position
 	bullet.direction = aim_direction.rotated(deg_to_rad(spread_degrees))
 	bullet.max_distance = muzzle_position.distance_to(aim_point)
@@ -142,8 +142,8 @@ func shoot() -> void:
 	_spawn_weapon_effect(WeaponEffectScript.EffectKind.MUZZLE, bullet.global_position, bullet.direction)
 	var casing_position := WeaponMountsScript.casing_world_position(global_position, facing_index, weapon_profile)
 	var casing_direction := bullet.direction
-	var casing_velocity := casing_direction.rotated(PI * 0.5 + randf_range(-0.20, 0.20)) * randf_range(250.0, 330.0)
-	casing_velocity += casing_direction * randf_range(18.0, 38.0)
+	var casing_velocity := casing_direction.rotated(PI * 0.5 + randf_range(-0.20, 0.20)) * randf_range(180.0, 245.0)
+	casing_velocity += casing_direction * randf_range(10.0, 22.0)
 	_spawn_weapon_effect(WeaponEffectScript.EffectKind.CASING, casing_position, casing_direction, casing_velocity)
 	character_visual.play_one_shot("shoot", 0.18)
 	sprite_visual.call("set_state", "shoot", 0.18)

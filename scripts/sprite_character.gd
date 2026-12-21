@@ -1,5 +1,5 @@
 extends Sprite2D
-## Animated top-down operative sprite. Weapon is part of the sprite, not drawn over the torso.
+## Direct-overhead prone rifleman sprite, freely rotated toward the aim direction.
 const SHEET := preload("res://assets/characters/operative/operative_sheet.svg")
 const CELL := 96
 const ROWS := {"idle": 0, "walk": 1, "run": 2, "shoot": 3, "hit": 4}
@@ -41,7 +41,7 @@ func is_locked() -> bool:
 func set_facing(direction: Vector2) -> void:
 	if direction.length_squared() <= 0.001:
 		return
-	# Free rotation: the character follows the cursor without direction snapping.
-	rotation = direction.angle() + PI * 0.5
+	# Source art faces EAST, as in the supplied UnLucky Studio reference.
+	rotation = direction.angle()
 func _update_region() -> void:
 	region_rect = Rect2(frame_index * CELL, int(ROWS.get(state, 0)) * CELL, CELL, CELL)

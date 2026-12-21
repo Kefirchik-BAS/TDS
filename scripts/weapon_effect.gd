@@ -1,8 +1,6 @@
 extends RigidBody2D
-## Physical spent casing: strong ejection, sustained sliding and visible spin.
-
+## Physical spent casing with a short, controlled bounce and spin.
 enum EffectKind { MUZZLE, CASING, TRACER }
-
 var kind: EffectKind = EffectKind.MUZZLE
 var travel_direction := Vector2.RIGHT
 var lifetime := 0.14
@@ -11,19 +9,18 @@ var velocity := Vector2.ZERO
 var shooter: CollisionObject2D
 var _slow_time := 0.0
 var _settled := false
-
 func _ready() -> void:
 	if kind == EffectKind.CASING:
 		collision_layer = 0
 		collision_mask = 3
 		gravity_scale = 0.0
-		linear_damp = 2.8
-		angular_damp = 2.2
+		linear_damp = 4.2
+		angular_damp = 3.2
 		can_sleep = true
 		continuous_cd = RigidBody2D.CCD_MODE_CAST_RAY
 		var material := PhysicsMaterial.new()
-		material.friction = 0.88
-		material.bounce = 0.08
+		material.friction = 0.96
+		material.bounce = 0.04
 		physics_material_override = material
 		var collision := CollisionShape2D.new()
 		var shape := RectangleShape2D.new()
@@ -33,7 +30,7 @@ func _ready() -> void:
 		if is_instance_valid(shooter):
 			add_collision_exception_with(shooter)
 		linear_velocity = velocity
-		angular_velocity = randf_range(-30.0, 30.0)
+		angular_velocity = randf_range(-18.0, 18.0)
 		z_index = 1
 		z_as_relative = false
 		queue_redraw()
@@ -41,16 +38,15 @@ func _ready() -> void:
 	z_index = 20
 	rotation = travel_direction.angle()
 	queue_redraw()
-
 func _physics_process(delta: float) -> void:
 	if kind == EffectKind.CASING:
 		if _settled:
 			return
-		if linear_velocity.length() < 4.5 and absf(angular_velocity) < 0.75:
+		if linear_velocity.length() < 7.0 and absf(angular_velocity) < 1.2:
 			_slow_time += delta
 		else:
 			_slow_time = 0.0
-		if _slow_time >= 0.42 or sleeping:
+		if _slow_time >= 0.24 or sleeping:
 			linear_velocity = Vector2.ZERO
 			angular_velocity = 0.0
 			freeze = true
@@ -61,7 +57,6 @@ func _physics_process(delta: float) -> void:
 		queue_free()
 	else:
 		queue_redraw()
-
 func _draw() -> void:
 	if kind == EffectKind.MUZZLE:
 		var fade := clampf(1.0 - elapsed / lifetime, 0.0, 1.0)

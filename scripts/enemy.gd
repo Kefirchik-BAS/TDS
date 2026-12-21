@@ -149,7 +149,7 @@ func _play_sound(sound_name: String, volume_db: float = 0.0) -> void:
 
 func _create_corpse() -> void:
 	var corpse := CorpseScript.new()
-	corpse.rotation = facing.angle() + PI * 0.5
+	corpse.rotation = facing.angle()
 	get_tree().current_scene.add_child(corpse)
 	corpse.global_position = global_position
 	var effects := get_tree().get_first_node_in_group("persistent_effects")
