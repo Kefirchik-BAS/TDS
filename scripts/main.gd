@@ -14,6 +14,17 @@ var kill_count := 0
 var _solid_rects: Array[Rect2] = []
 var _prop_rects: Array[Rect2] = []
 var audio_manager: Node
+var _surface_regions: Array[Dictionary] = [
+	{"rect": Rect2(470.0, -810.0, 760.0, 320.0), "material": "metal"},
+	{"rect": Rect2(-1540.0, 250.0, 450.0, 700.0), "material": "gravel"},
+	{"rect": Rect2(-1540.0, -250.0, 450.0, 450.0), "material": "grass"}
+]
+
+func get_surface_material_at(at: Vector2) -> String:
+	for zone in _surface_regions:
+		if (zone["rect"] as Rect2).has_point(at):
+			return str(zone["material"])
+	return "concrete"
 
 func _ready() -> void:
 	_build_arena()
@@ -179,6 +190,7 @@ func _add_wall(at: Vector2, dimensions: Vector2) -> void:
 	wall.position = at
 	wall.collision_layer = 1
 	wall.collision_mask = 0
+	wall.set_meta("surface_material", "concrete")
 	var shape_node := CollisionShape2D.new()
 	var shape := RectangleShape2D.new()
 	shape.size = dimensions
