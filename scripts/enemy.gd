@@ -4,6 +4,8 @@ extends CharacterBody2D
 const SpriteCharacterScript = preload("res://scripts/sprite_character.gd")
 const CorpseScript = preload("res://scripts/enemy_corpse.gd")
 const MarkScript = preload("res://scripts/persistent_mark.gd")
+const BulletScript = preload("res://scripts/bullet.gd")
+const WeaponEffectScript = preload("res://scripts/weapon_effect.gd")
 signal defeated
 
 var sprite_visual: Node2D
@@ -11,7 +13,7 @@ var target: Node2D
 var health := 75
 var max_health := 75
 var move_speed := 68.0
-var attack_distance := 34.0
+var attack_distance := 230.0
 var attack_cooldown := 0.0
 var hit_flash := 0.0
 var patrol_points: Array[Vector2] = []
@@ -72,9 +74,8 @@ func _physics_process(delta: float) -> void:
 		else:
 			velocity = Vector2.ZERO
 		if can_see and global_position.distance_to(target.global_position) <= attack_distance and attack_cooldown <= 0.0:
-			if target.has_method("take_damage"):
-				target.take_damage(8)
-			attack_cooldown = 0.85
+			_fire_at_target()
+			attack_cooldown = randf_range(1.05, 1.45)
 	else:
 		if patrol_wait <= 0.0 and patrol_points.size() > 0:
 			destination = patrol_points[patrol_index]
@@ -95,6 +96,27 @@ func _physics_process(delta: float) -> void:
 	if not bool(sprite_visual.call("is_locked")):
 		sprite_visual.call("set_state", "run" if velocity.length_squared() > 4.0 else "idle")
 	queue_redraw()
+
+func _fire_at_target() -> void:
+	if not is_instance_valid(target):
+		return
+	var direction := global_position.direction_to(target.global_position)
+	facing = direction
+	var bullet := BulletScript.new()
+	bullet.global_position = global_position + direction * 15.0
+	bullet.direction = direction
+	bullet.speed = 1080.0
+	bullet.max_distance = minf(950.0, global_position.distance_to(target.global_position) + 80.0)
+	bullet.damage = 7
+	bullet.shooter = self
+	bullet.collision_mask = 1
+	get_tree().current_scene.add_child(bullet)
+	var flash := WeaponEffectScript.new()
+	flash.kind = WeaponEffectScript.EffectKind.MUZZLE
+	flash.travel_direction = direction
+	get_tree().current_scene.add_child(flash)
+	flash.global_position = bullet.global_position
+	_play_sound("enemy_shot", -5.0)
 
 func _can_see_target() -> bool:
 	var offset := target.global_position - global_position
