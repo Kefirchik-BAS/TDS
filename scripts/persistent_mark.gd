@@ -1,26 +1,32 @@
 extends Node2D
-## Small, subdued ground decals, always rendered below actor sprites.
+## Small, subdued combat decals rendered above surfaces but below characters.
 enum MarkKind { BULLET, BLOOD, EXPLOSION, CASING }
 var kind: MarkKind = MarkKind.BULLET
 var surface_normal := Vector2.UP
 var scale_factor := 1.0
 var seed_value := 1
+
 func _ready() -> void:
-	z_index = 0
+	z_index = 3
 	z_as_relative = false
 	rotation = surface_normal.angle() if kind == MarkKind.BULLET or kind == MarkKind.CASING else 0.0
 	queue_redraw()
+
 func _draw() -> void:
 	match kind:
 		MarkKind.BULLET: _draw_bullet_mark()
 		MarkKind.BLOOD: _draw_blood()
 		MarkKind.EXPLOSION: _draw_explosion()
 		MarkKind.CASING: _draw_casing()
+
 func _draw_bullet_mark() -> void:
 	var r := 2.2 * scale_factor
-	draw_circle(Vector2.ZERO, r + 0.8, Color(0.35, 0.32, 0.27, 0.48))
-	draw_circle(Vector2.ZERO, r, Color(0.055, 0.052, 0.045, 0.92))
-	draw_circle(Vector2.ZERO, r * 0.48, Color(0.012, 0.012, 0.01, 0.95))
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2(1.0, 0.72))
+	draw_circle(Vector2.ZERO, r + 0.8, Color(0.35, 0.32, 0.27, 0.58))
+	draw_circle(Vector2.ZERO, r, Color(0.055, 0.052, 0.045, 0.96))
+	draw_circle(Vector2.ZERO, r * 0.48, Color(0.012, 0.012, 0.01, 0.98))
+	draw_set_transform(Vector2.ZERO)
+
 func _draw_blood() -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = seed_value
@@ -32,10 +38,12 @@ func _draw_blood() -> void:
 		draw_set_transform(point, angle, Vector2(rng.randf_range(0.8, 1.5), 1.0))
 		draw_circle(Vector2.ZERO, radius, Color(0.30, 0.018, 0.022, 0.72))
 		draw_set_transform(Vector2.ZERO)
+
 func _draw_explosion() -> void:
 	var r := 18.0 * scale_factor
 	draw_circle(Vector2.ZERO, r, Color(0.035, 0.03, 0.025, 0.38))
 	draw_arc(Vector2.ZERO, r * 0.68, 0, TAU, 32, Color(0.13, 0.11, 0.085, 0.65), 3.0 * scale_factor)
+
 func _draw_casing() -> void:
 	draw_rect(Rect2(Vector2(-4.0, -1.35), Vector2(8.0, 2.7)), Color(0.10, 0.075, 0.04, 0.9))
 	draw_rect(Rect2(Vector2(-3.3, -0.9), Vector2(6.6, 1.8)), Color(0.55, 0.39, 0.16, 0.92))

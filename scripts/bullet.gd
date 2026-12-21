@@ -1,5 +1,5 @@
 extends Area2D
-## Projectile with swept ray collision so fast bullets cannot skip thin walls or targets.
+## Projectile with swept ray collision and a visible terminal impact on the aimed ground point.
 
 const ImpactScript = preload("res://scripts/impact_effect.gd")
 const MarkScript = preload("res://scripts/persistent_mark.gd")
@@ -26,7 +26,7 @@ func _physics_process(delta: float) -> void:
 		return
 	var remaining_distance := maxf(0.0, max_distance - _distance_travelled)
 	if remaining_distance <= 0.01:
-		queue_free()
+		_handle_ground_impact()
 		return
 	var travel_distance := minf(speed * delta, remaining_distance)
 	var travel := direction.normalized() * travel_distance
@@ -47,7 +47,7 @@ func _physics_process(delta: float) -> void:
 		global_position += travel
 		_distance_travelled += travel.length()
 		if _distance_travelled >= max_distance - 0.01:
-			queue_free()
+			_handle_ground_impact()
 
 func _handle_impact(hit: Dictionary) -> void:
 	if _spent:
@@ -62,17 +62,27 @@ func _handle_impact(hit: Dictionary) -> void:
 
 	var hit_position: Vector2 = hit.get("position", global_position)
 	var hit_normal: Vector2 = hit.get("normal", -direction)
-	# Recess the small decal into the struck surface instead of hanging over its edge.
-	hit_position -= hit_normal.normalized() * 1.0
+	hit_position -= hit_normal.normalized() * 0.5
 	var organic := target != null and target.has_method("take_damage")
 	if organic:
 		target.call("take_damage", damage)
 		_add_mark(MarkScript.MarkKind.BLOOD, hit_position, hit_normal, 0.55)
 		_spawn_impact(hit_position, true)
 	else:
-		_add_mark(MarkScript.MarkKind.BULLET, hit_position, hit_normal, 0.48)
+		_add_mark(MarkScript.MarkKind.BULLET, hit_position, hit_normal, 0.62)
 		_spawn_impact(hit_position, false)
 	_play_impact_sound(hit_position)
+	queue_free()
+
+## The arena floor is intentionally non-solid. When a shot reaches its cursor
+## destination without hitting a collider, create the same visible ground impact.
+func _handle_ground_impact() -> void:
+	if _spent:
+		return
+	_spent = true
+	_add_mark(MarkScript.MarkKind.BULLET, global_position, Vector2.UP, 0.62)
+	_spawn_impact(global_position, false)
+	_play_impact_sound(global_position)
 	queue_free()
 
 func _add_mark(kind: int, at: Vector2, normal: Vector2, size: float) -> void:

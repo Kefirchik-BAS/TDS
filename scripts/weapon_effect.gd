@@ -1,6 +1,5 @@
 extends RigidBody2D
-## Physical spent casing. It is simulated until friction brings it to rest,
-## then frozen in place so it remains visible without fading or respawning.
+## Physical spent casing: strong ejection, sustained sliding and visible spin.
 
 enum EffectKind { MUZZLE, CASING, TRACER }
 
@@ -18,13 +17,13 @@ func _ready() -> void:
 		collision_layer = 0
 		collision_mask = 3
 		gravity_scale = 0.0
-		linear_damp = 3.8
-		angular_damp = 5.5
+		linear_damp = 0.75
+		angular_damp = 1.15
 		can_sleep = true
 		continuous_cd = RigidBody2D.CCD_MODE_CAST_RAY
 		var material := PhysicsMaterial.new()
-		material.friction = 0.9
-		material.bounce = 0.16
+		material.friction = 0.42
+		material.bounce = 0.22
 		physics_material_override = material
 		var collision := CollisionShape2D.new()
 		var shape := RectangleShape2D.new()
@@ -34,7 +33,7 @@ func _ready() -> void:
 		if is_instance_valid(shooter):
 			add_collision_exception_with(shooter)
 		linear_velocity = velocity
-		angular_velocity = randf_range(-17.0, 17.0)
+		angular_velocity = randf_range(-30.0, 30.0)
 		z_index = 1
 		z_as_relative = false
 		queue_redraw()
@@ -47,11 +46,11 @@ func _physics_process(delta: float) -> void:
 	if kind == EffectKind.CASING:
 		if _settled:
 			return
-		if linear_velocity.length() < 9.0 and absf(angular_velocity) < 1.0:
+		if linear_velocity.length() < 4.5 and absf(angular_velocity) < 0.75:
 			_slow_time += delta
 		else:
 			_slow_time = 0.0
-		if _slow_time >= 0.18 or sleeping:
+		if _slow_time >= 0.42 or sleeping:
 			linear_velocity = Vector2.ZERO
 			angular_velocity = 0.0
 			freeze = true
