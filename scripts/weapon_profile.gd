@@ -13,12 +13,18 @@ class_name WeaponProfile
 @export var casing_offsets: Array[Vector2] = []
 @export var muzzle_directions: Array[Vector2] = []
 
+# The source rifle art points right. These offsets are measured from the
+# 253x207 upper-body frame center and converted by SpriteCharacter's 0.42 scale.
+# Muzzle: barrel tip. Casing: receiver/ejection-port area, on the near side.
+const SOURCE_RIG_SCALE := 0.42
+const RIFLE_MUZZLE_SOURCE := Vector2(134.0, 47.0)
+const RIFLE_CASING_SOURCE := Vector2(24.0, 42.0)
+
 func get_muzzle_offset(direction_index: int) -> Vector2:
-	return _get_vector(muzzle_offsets, direction_index, Vector2(43.0, 0.0))
+	return _get_vector(muzzle_offsets, direction_index, RIFLE_MUZZLE_SOURCE * SOURCE_RIG_SCALE)
 
 func get_casing_offset(direction_index: int) -> Vector2:
-	var forward := Vector2.RIGHT.rotated(float(posmod(direction_index, 32)) * TAU / 32.0)
-	return _get_vector(casing_offsets, direction_index, forward * 9.0 + forward.rotated(PI * 0.5) * 7.0)
+	return _get_vector(casing_offsets, direction_index, RIFLE_CASING_SOURCE * SOURCE_RIG_SCALE)
 
 func get_muzzle_direction(direction_index: int) -> Vector2:
 	return _get_vector(muzzle_directions, direction_index, Vector2.RIGHT).normalized()
