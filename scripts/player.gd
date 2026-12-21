@@ -39,7 +39,7 @@ func _ready() -> void:
 	collision_mask = 1
 	var collision := CollisionShape2D.new()
 	var shape := CircleShape2D.new()
-	shape.radius = 13.0
+	shape.radius = 18.0
 	collision.shape = shape
 	add_child(collision)
 	sprite_visual = SpriteCharacterScript.new()
@@ -82,7 +82,7 @@ func _physics_process(delta: float) -> void:
 	if input_vector.length_squared() > 0.01:
 		footstep_timer -= delta
 		if footstep_timer <= 0.0:
-			_play_sound("footstep", -13.0)
+			_play_footstep(_surface_material_at(global_position), -13.0)
 			footstep_timer = 0.29 if is_running else 0.42
 	else:
 		footstep_timer = 0.08
@@ -128,11 +128,25 @@ func shoot() -> void:
 	if ammo <= 0 and not infinite_ammo:
 		start_reload()
 		return
-	_play_sound("gunshot", -3.0)
 	var bullet := BulletScript.new()
 	var facing_index: int = character_visual.current_direction
 	var aim_point := get_global_mouse_position()
 	var muzzle_position := WeaponMountsScript.muzzle_world_position(global_position, facing_index, weapon_profile)
+	# Prevent the muzzle offset from placing a projectile beyond a nearby wall.
+	var muzzle_query := PhysicsRayQueryParameters2D.create(global_position, muzzle_position)
+	muzzle_query.collision_mask = 1
+	muzzle_query.exclude = [get_rid()]
+	var muzzle_block := get_world_2d().direct_space_state.intersect_ray(muzzle_query)
+	if not muzzle_block.is_empty():
+		var blocked_at: Vector2 = muzzle_block.get("position", global_position)
+		_spawn_weapon_effect(WeaponEffectScript.EffectKind.MUZZLE, blocked_at, (blocked_at - global_position).normalized())
+		_play_surface_impact(blocked_at, "concrete", -8.0)
+		_play_sound("gunshot", -3.0)
+		if not infinite_ammo:
+			ammo -= 1
+		fire_cooldown = weapon_profile.fire_interval
+		return
+	_play_sound("gunshot", -3.0)
 	# Scatter grows with range: tighter up close, wider at long distance.
 	const MIN_IMPACT_SCATTER_RADIUS := 12.0
 	const MAX_IMPACT_SCATTER_RADIUS := 48.0
@@ -233,6 +247,22 @@ func _spawn_weapon_effect(kind: int, at: Vector2, direction: Vector2, initial_ve
 		effect.shooter = self
 	get_tree().current_scene.add_child(effect)
 	effect.global_position = at
+
+func _surface_material_at(at: Vector2) -> String:
+	var scene := get_tree().current_scene
+	if scene != null and scene.has_method("get_surface_material_at"):
+		return str(scene.call("get_surface_material_at", at))
+	return "concrete"
+
+func _play_footstep(surface: String, volume_db: float) -> void:
+	var audio := get_tree().get_first_node_in_group("audio_manager")
+	if audio != null:
+		audio.call("play_footstep", surface, global_position, volume_db, Input.is_key_pressed(KEY_SHIFT))
+
+func _play_surface_impact(at: Vector2, surface: String, volume_db: float) -> void:
+	var audio := get_tree().get_first_node_in_group("audio_manager")
+	if audio != null:
+		audio.call("play_surface_impact", surface, at, volume_db)
 
 ## Plays a positional procedural sound through the level audio manager.
 func _play_sound(sound_name: String, volume_db: float = 0.0) -> void:
