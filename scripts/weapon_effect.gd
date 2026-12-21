@@ -10,14 +10,15 @@ var shooter: CollisionObject2D
 var _slow_time := 0.0
 var _settled := false
 var _flight_elapsed := 0.0
+var initial_spin := 0.0
 
 func _ready() -> void:
 	if kind == EffectKind.CASING:
 		collision_layer = 0
 		collision_mask = 3
 		gravity_scale = 0.0
-		linear_damp = 4.2
-		angular_damp = 3.2
+		linear_damp = 2.1
+		angular_damp = 0.55
 		can_sleep = true
 		continuous_cd = RigidBody2D.CCD_MODE_CAST_RAY
 		var material := PhysicsMaterial.new()
@@ -34,7 +35,7 @@ func _ready() -> void:
 		linear_velocity = velocity
 		# Keep the casing aligned with the bolt during its initial visible ejection.
 		rotation = travel_direction.angle()
-		angular_velocity = 0.0
+		angular_velocity = initial_spin
 		# The casing briefly passes over the weapon, then drops to the floor layer.
 		z_index = 30
 		z_as_relative = false
