@@ -9,7 +9,7 @@ var velocity := Vector2.ZERO
 var shooter: CollisionObject2D
 var _slow_time := 0.0
 var _settled := false
-const MUZZLE_FLASH_TEXTURE := preload("res://assets/characters/top_down_survivor/spine_source/Survivor Spine/images/muzzle_flash_01.png")
+
 func _ready() -> void:
 	if kind == EffectKind.CASING:
 		collision_layer = 0
@@ -41,6 +41,23 @@ func _ready() -> void:
 	rotation = travel_direction.angle()
 	if kind == EffectKind.MUZZLE:
 		lifetime = 0.095
+		var glow := PointLight2D.new()
+		glow.energy = 1.8
+		glow.texture_scale = 0.72
+		glow.shadow_enabled = false
+		var gradient := Gradient.new()
+		gradient.set_color(0, Color(1.0, 0.92, 0.66, 0.95))
+		gradient.add_point(0.35, Color(1.0, 0.55, 0.18, 0.48))
+		gradient.set_color(1, Color(1.0, 0.35, 0.08, 0.0))
+		var glow_texture := GradientTexture2D.new()
+		glow_texture.width = 64
+		glow_texture.height = 64
+		glow_texture.fill = GradientTexture2D.FILL_RADIAL
+		glow_texture.fill_from = Vector2(0.5, 0.5)
+		glow_texture.fill_to = Vector2(1.0, 0.5)
+		glow_texture.gradient = gradient
+		glow.texture = glow_texture
+		add_child(glow)
 	queue_redraw()
 func _physics_process(delta: float) -> void:
 	if kind == EffectKind.CASING:
@@ -64,9 +81,12 @@ func _physics_process(delta: float) -> void:
 func _draw() -> void:
 	if kind == EffectKind.MUZZLE:
 		var fade := clampf(1.0 - elapsed / lifetime, 0.0, 1.0)
-		draw_set_transform(Vector2.ZERO, 0.0, Vector2(0.19, 0.19))
-		draw_texture(MUZZLE_FLASH_TEXTURE, -MUZZLE_FLASH_TEXTURE.get_size() * 0.5, Color(1.0, 1.0, 1.0, fade))
-		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+		var core := PackedVector2Array([Vector2(-2,-3), Vector2(7,-2), Vector2(20,0), Vector2(7,2), Vector2(-2,3)])
+		draw_colored_polygon(core, Color(1.0, 0.95, 0.68, fade))
+		draw_circle(Vector2(2,0), 4.0, Color(1.0, 0.68, 0.25, 0.72 * fade))
+		draw_line(Vector2.ZERO, Vector2(17,0), Color(1.0,0.96,0.75,fade), 2.0)
+		draw_line(Vector2(0,-2), Vector2(11,-8), Color(1.0,0.72,0.32,0.75*fade), 1.5)
+		draw_line(Vector2(0,2), Vector2(11,8), Color(1.0,0.72,0.32,0.75*fade), 1.5)
 	elif kind == EffectKind.TRACER:
 		draw_line(Vector2.ZERO, Vector2(7, 0), Color(1.0, 0.78, 0.42, 0.72), 0.8)
 	elif kind == EffectKind.CASING:
