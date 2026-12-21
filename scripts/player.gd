@@ -125,15 +125,27 @@ func shoot() -> void:
 	_play_sound("gunshot", -3.0)
 	var bullet := BulletScript.new()
 	var facing_index: int = character_visual.current_direction
-	bullet.global_position = WeaponMountsScript.muzzle_world_position(global_position, facing_index, weapon_profile)
-	bullet.direction = weapon_profile.get_muzzle_direction(facing_index)
+	var aim_point := get_global_mouse_position()
+	var muzzle_position := WeaponMountsScript.muzzle_world_position(global_position, facing_index, weapon_profile)
+	var aim_vector := aim_point - muzzle_position
+	if aim_vector.length_squared() <= 0.001:
+		aim_vector = aim_point - global_position
+	var aim_direction := aim_vector.normalized()
+	# Small per-shot rifle spread, applied around the exact cursor-to-muzzle line.
+	var spread_degrees := randf_range(-0.55, 0.55)
+	bullet.global_position = muzzle_position
+	bullet.direction = aim_direction.rotated(deg_to_rad(spread_degrees))
+	bullet.max_distance = muzzle_position.distance_to(aim_point)
 	bullet.shooter = self
 	bullet.speed = weapon_profile.bullet_speed
 	bullet.damage = int(float(weapon_profile.bullet_damage) * damage_multiplier)
 	get_tree().current_scene.add_child(bullet)
 	_spawn_weapon_effect(WeaponEffectScript.EffectKind.MUZZLE, bullet.global_position, bullet.direction)
 	var casing_position := WeaponMountsScript.casing_world_position(global_position, facing_index, weapon_profile)
-	_spawn_weapon_effect(WeaponEffectScript.EffectKind.CASING, casing_position, bullet.direction)
+	var casing_direction := bullet.direction
+	var casing_velocity := casing_direction.rotated(PI * 0.5 + randf_range(-0.12, 0.12)) * randf_range(165.0, 205.0)
+	casing_velocity += casing_direction * randf_range(5.0, 16.0)
+	_spawn_weapon_effect(WeaponEffectScript.EffectKind.CASING, casing_position, casing_direction, casing_velocity)
 	character_visual.play_one_shot("shoot", 0.18)
 	sprite_visual.call("set_state", "shoot", 0.18)
 	if not infinite_ammo:
@@ -199,12 +211,12 @@ func _add_permanent_mark(kind: int, at: Vector2, direction: Vector2) -> void:
 		managers[0].add_mark(kind, at, direction, 0.72)
 
 ## Spawns temporary muzzle flash geometry until final VFX sprite sheets are supplied.
-func _spawn_weapon_effect(kind: int, at: Vector2, direction: Vector2) -> void:
+func _spawn_weapon_effect(kind: int, at: Vector2, direction: Vector2, initial_velocity: Vector2 = Vector2.ZERO) -> void:
 	var effect := WeaponEffectScript.new()
 	effect.kind = kind
 	effect.travel_direction = direction
 	if kind == WeaponEffectScript.EffectKind.CASING:
-		effect.velocity = direction.rotated(PI * 0.5) * 185.0 + direction * 12.0
+		effect.velocity = initial_velocity
 		effect.shooter = self
 	get_tree().current_scene.add_child(effect)
 	effect.global_position = at
