@@ -7,7 +7,7 @@ var scale_factor := 1.0
 var seed_value := 1
 
 func _ready() -> void:
-	z_index = 3
+	z_index = 1 if kind == MarkKind.PUDDLE else 3
 	z_as_relative = false
 	rotation = surface_normal.angle() if kind == MarkKind.BULLET or kind == MarkKind.CASING else 0.0
 	queue_redraw()
