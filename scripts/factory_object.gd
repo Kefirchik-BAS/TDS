@@ -18,6 +18,12 @@ func _ready() -> void:
 	shape.size = dimensions * (0.78 if kind == "barrel" else 0.88)
 	collision.shape = shape
 	add_child(collision)
+	var occluder := LightOccluder2D.new()
+	var polygon := OccluderPolygon2D.new()
+	var half := dimensions * 0.5
+	polygon.polygon = PackedVector2Array([Vector2(-half.x,-half.y), Vector2(half.x,-half.y), Vector2(half.x,half.y), Vector2(-half.x,half.y)])
+	occluder.occluder = polygon
+	add_child(occluder)
 	z_index = 1
 	queue_redraw()
 
