@@ -4,6 +4,7 @@ extends Node2D
 const PlayerScript = preload("res://scripts/player.gd")
 const EnemyScript = preload("res://scripts/enemy.gd")
 const HudScript = preload("res://ui/hud.gd")
+const ArenaBuilderScript = preload("res://scripts/arena_builder.gd")
 
 const MAP_HALF := Vector2(1600, 1100)
 var player: CharacterBody2D
@@ -11,21 +12,14 @@ var hud: CanvasLayer
 var elapsed_time := 0.0
 var kill_count := 0
 var audio_manager: Node
-var arena_builder: ArenaBuilder
-
-func get_surface_material_at(at: Vector2) -> String:
-	for zone in _surface_regions:
-		var region: Rect2 = zone["rect"]
-		if region.has_point(at):
-			return str(zone["material"])
-	return "concrete"
+var arena_builder: Node2D
 
 func _ready() -> void:
 	var lighting := CanvasModulate.new()
 	lighting.color = Color(0.78, 0.82, 0.86, 1.0)
 	lighting.name = "AmbientLighting"
 	add_child(lighting)
-	arena_builder = ArenaBuilder.new()
+	arena_builder = ArenaBuilderScript.new()
 	arena_builder.name = "Arena"
 	add_child(arena_builder)
 	arena_builder.build()
