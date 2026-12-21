@@ -350,6 +350,7 @@ func _spawn_weapon_effect(kind: int, at: Vector2, direction: Vector2, initial_ve
 	effect.travel_direction = direction
 	if kind == WeaponEffectScript.EffectKind.CASING:
 		effect.velocity = initial_velocity
+		effect.initial_spin = randf_range(-11.0, 11.0)
 		effect.shooter = self
 	get_tree().current_scene.add_child(effect)
 	effect.global_position = at
