@@ -26,7 +26,7 @@ var _combat_ambience_active := false
 func _ready() -> void:
 	add_to_group("audio_manager")
 	_rng.randomize()
-	for sound_name in ["gunshot", "impact", "footstep", "reload", "alert", "hit", "melee"]:
+	for sound_name in ["gunshot", "impact", "footstep", "reload", "alert", "hit", "melee", "enemy_shot", "glass_break", "wood_break", "metal_break", "footstep_wood", "footstep_metal", "footstep_gravel", "weapon_swap"]:
 		_streams[sound_name] = _build_stream(sound_name)
 	for path in WEAPON_SOUNDS:
 		var stream := load(path) as AudioStream
@@ -89,6 +89,8 @@ func play_weapon(weapon_id: String, at: Vector2, volume_db: float = 0.0) -> void
 		stream = _weapon_streams[1]
 	elif weapon_id == "rifle" and not _weapon_streams.is_empty():
 		stream = _weapon_streams[0]
+	elif weapon_id == "shotgun" and _weapon_streams.size() > 2:
+		stream = _weapon_streams[2]
 	_play_stream_at(stream, at, volume_db)
 
 func play_footstep(surface: String, at: Vector2, volume_db: float = -12.0, running: bool = false) -> void:
@@ -98,14 +100,11 @@ func play_footstep(surface: String, at: Vector2, volume_db: float = -12.0, runni
 			if _footstep_grass != null:
 				stream = _footstep_grass
 		"gravel":
-			if _footstep_grass != null:
-				stream = _footstep_grass
+			stream = _streams["footstep_gravel"]
 		"metal":
-			if _impact_metal != null:
-				stream = _impact_metal
+			stream = _streams["footstep_metal"]
 		"wood":
-			if _footstep_concrete != null:
-				stream = _footstep_concrete
+			stream = _streams["footstep_wood"]
 	if running:
 		volume_db += 1.5
 	_play_stream_at(stream, at, volume_db)
@@ -141,6 +140,14 @@ func _build_stream(kind: String) -> AudioStreamWAV:
 		"alert": duration = 0.34
 		"hit": duration = 0.18
 		"melee": duration = 0.22
+		"enemy_shot": duration = 0.19
+		"glass_break": duration = 0.32
+		"wood_break": duration = 0.28
+		"metal_break": duration = 0.38
+		"footstep_wood": duration = 0.13
+		"footstep_metal": duration = 0.14
+		"footstep_gravel": duration = 0.16
+		"weapon_swap": duration = 0.20
 	var count := int(SAMPLE_RATE * duration)
 	var bytes := PackedByteArray()
 	bytes.resize(count * 2)
@@ -179,6 +186,38 @@ func _build_stream(kind: String) -> AudioStreamWAV:
 				envelope = exp(-t * 17.0)
 				phase += TAU * (210.0 - 95.0 * t) / SAMPLE_RATE
 				sample = (noise * 0.72 + sin(phase) * 0.28) * envelope
+			"enemy_shot":
+				envelope = exp(-t * 18.0)
+				phase += TAU * (145.0 - 55.0 * t) / SAMPLE_RATE
+				sample = (noise * 0.66 + sin(phase) * 0.34) * envelope
+			"glass_break":
+				envelope = exp(-t * 8.5)
+				phase += TAU * (1800.0 - 900.0 * t) / SAMPLE_RATE
+				sample = (noise * 0.78 + sin(phase) * 0.22) * envelope
+			"wood_break":
+				envelope = exp(-t * 13.0)
+				phase += TAU * (190.0 - 70.0 * t) / SAMPLE_RATE
+				sample = (noise * 0.72 + sin(phase) * 0.28) * envelope
+			"metal_break":
+				envelope = exp(-t * 5.5)
+				phase += TAU * (640.0 - 170.0 * t) / SAMPLE_RATE
+				sample = (noise * 0.26 + sin(phase) * 0.74) * envelope
+			"footstep_wood":
+				envelope = exp(-t * 25.0)
+				phase += TAU * 115.0 / SAMPLE_RATE
+				sample = (noise * 0.52 + sin(phase) * 0.48) * envelope
+			"footstep_metal":
+				envelope = exp(-t * 18.0)
+				phase += TAU * 460.0 / SAMPLE_RATE
+				sample = (noise * 0.24 + sin(phase) * 0.76) * envelope
+			"footstep_gravel":
+				envelope = exp(-t * 29.0)
+				phase += TAU * 92.0 / SAMPLE_RATE
+				sample = (noise * 0.88 + sin(phase) * 0.12) * envelope
+			"weapon_swap":
+				envelope = exp(-t * 15.0)
+				phase += TAU * (320.0 if t < 0.09 else 610.0) / SAMPLE_RATE
+				sample = (noise * 0.32 + sin(phase) * 0.68) * envelope
 		var pcm := int(clampi(int(sample * 30000.0), -32768, 32767))
 		bytes.encode_s16(i * 2, pcm)
 	var stream := AudioStreamWAV.new()
