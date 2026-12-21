@@ -81,7 +81,7 @@ func _physics_process(delta: float) -> void:
 		queue_free()
 	else:
 		queue_redraw()
-func _on_casing_body_entered(_body: Node2D) -> void:
+func _on_casing_body_entered(_body: Node) -> void:
 	if kind == EffectKind.CASING:
 		_play_casing_impact()
 
