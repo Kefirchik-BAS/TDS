@@ -35,6 +35,13 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	elapsed_time += delta
+	if audio_manager != null:
+		var combat_active := false
+		for enemy in get_tree().get_nodes_in_group("enemies"):
+			if is_instance_valid(enemy) and bool(enemy.get("alerted")):
+				combat_active = true
+				break
+		audio_manager.call("set_combat_ambience", combat_active)
 
 func _build_arena() -> void:
 	var arena := Node2D.new()
