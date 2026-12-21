@@ -33,7 +33,7 @@ func _physics_process(delta: float) -> void:
 	var travel := direction.normalized() * travel_distance
 	if travel.length_squared() > 0.0001:
 		var query := PhysicsRayQueryParameters2D.create(global_position, global_position + travel)
-		query.collision_mask = 3
+		query.collision_mask = 3 if collision_mask_override < 0 else collision_mask_override
 		query.collide_with_bodies = true
 		query.collide_with_areas = true
 		var excluded: Array[RID] = [get_rid()]
@@ -65,7 +65,7 @@ func _handle_impact(hit: Dictionary) -> void:
 	var hit_normal: Vector2 = hit.get("normal", -direction)
 	hit_position -= hit_normal.normalized() * 0.5
 	var damageable := target != null and target.has_method("take_damage")
-	var organic := damageable and target.is_in_group("enemies")
+	var organic := damageable and (target.is_in_group("enemies") or target is CharacterBody2D)
 	if damageable:
 		target.call("take_damage", damage)
 	if organic:
