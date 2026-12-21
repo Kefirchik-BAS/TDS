@@ -1,5 +1,9 @@
 # Character art assets
 
+## Current source asset attribution
+
+The imported `top_down_survivor` source sprites are from **Top Down Survivor** by **Riley Gombart**, licensed under **CC BY 3.0** ([license text](https://creativecommons.org/licenses/by/3.0/)). Preserve this attribution anywhere these assets are distributed or used. Keep it until every asset from this source has been replaced or redrawn. Do not imply that the original artwork was created for TDS.
+
 This directory contains modular character atlases. Keep source art separate from generated/imported Godot resources.
 
 ## Naming
