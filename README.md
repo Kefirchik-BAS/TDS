@@ -47,6 +47,10 @@ The Web export is built by GitHub Actions and published with GitHub Pages whenev
 
 This is an early prototype. It does not yet include final realistic character art, recorded weapon samples, advanced enemy navigation, weapon variety, save/settings systems, or automated gameplay tests. Current character silhouettes and sound effects are temporary procedural placeholders. The enemy AI is intentionally simple and does not pathfind around cover.
 
+## Third-party asset attribution
+
+Character sprites from **Top Down Survivor** by **Riley Gombart** are currently used in this project. They are licensed under **Creative Commons Attribution 3.0 Unported (CC BY 3.0)**: https://creativecommons.org/licenses/by/3.0/ . The original sprite files are retained under `assets/characters/top_down_survivor/`. This attribution must remain while any of these sprites are used; update or remove it only after the sprites have been fully replaced or redrawn. Any modifications made for TDS are not claimed as the original artwork.
+
 ## Project layout
 
 - `scenes/main.tscn` — game entry scene.
