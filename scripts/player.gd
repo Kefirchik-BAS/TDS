@@ -127,10 +127,14 @@ func shoot() -> void:
 	var facing_index: int = character_visual.current_direction
 	var aim_point := get_global_mouse_position()
 	var muzzle_position := WeaponMountsScript.muzzle_world_position(global_position, facing_index, weapon_profile)
-	# Scatter the impact point inside a disk around the cursor, not along an angular cone.
-	const IMPACT_SCATTER_RADIUS := 58.0
+	# Scatter grows with range: tighter up close, wider at long distance.
+	const MIN_IMPACT_SCATTER_RADIUS := 12.0
+	const MAX_IMPACT_SCATTER_RADIUS := 48.0
+	const FULL_SCATTER_DISTANCE := 1800.0
+	var shot_distance := muzzle_position.distance_to(aim_point)
+	var impact_scatter_radius := lerpf(MIN_IMPACT_SCATTER_RADIUS, MAX_IMPACT_SCATTER_RADIUS, clampf(shot_distance / FULL_SCATTER_DISTANCE, 0.0, 1.0))
 	var scatter_angle := randf() * TAU
-	var scatter_distance := sqrt(randf()) * IMPACT_SCATTER_RADIUS
+	var scatter_distance := sqrt(randf()) * impact_scatter_radius
 	var impact_point := aim_point + Vector2.RIGHT.rotated(scatter_angle) * scatter_distance
 	var aim_vector := impact_point - muzzle_position
 	if aim_vector.length_squared() <= 0.001:
@@ -145,8 +149,8 @@ func shoot() -> void:
 	_spawn_weapon_effect(WeaponEffectScript.EffectKind.MUZZLE, bullet.global_position, bullet.direction)
 	var casing_position := WeaponMountsScript.casing_world_position(global_position, facing_index, weapon_profile)
 	var casing_direction := bullet.direction
-	var casing_velocity := casing_direction.rotated(PI * 0.5 + randf_range(-0.20, 0.20)) * randf_range(180.0, 245.0)
-	casing_velocity += casing_direction * randf_range(10.0, 22.0)
+	var casing_velocity := casing_direction.rotated(PI * 0.5 + randf_range(-0.20, 0.20)) * randf_range(210.0, 275.0)
+	casing_velocity += casing_direction * randf_range(14.0, 28.0)
 	_spawn_weapon_effect(WeaponEffectScript.EffectKind.CASING, casing_position, casing_direction, casing_velocity)
 	character_visual.play_one_shot("shoot", 0.18)
 	sprite_visual.call("set_state", "shoot", 0.18)
