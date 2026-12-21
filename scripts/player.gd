@@ -196,7 +196,7 @@ func _perform_knife_attack() -> void:
 	sprite_visual.call("set_state", "melee", 0.42)
 	_play_sound("melee", -4.0)
 	var query := PhysicsRayQueryParameters2D.create(global_position + direction * 10.0, global_position + direction * 82.0)
-	query.collision_mask = 2
+	query.collision_mask = 3
 	query.exclude = [get_rid()]
 	var hit := get_world_2d().direct_space_state.intersect_ray(query)
 	if not hit.is_empty():
