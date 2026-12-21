@@ -5,6 +5,7 @@ signal died
 
 const BulletScript = preload("res://scripts/bullet.gd")
 const PlayerMovementScript = preload("res://scripts/player_movement.gd")
+const PlayerHealthScript = preload("res://scripts/player_health.gd")
 const VisualScript = preload("res://scripts/character_visual.gd")
 const AssetLoader = preload("res://scripts/character_asset_loader.gd")
 const WeaponProfileScript = preload("res://scripts/weapon_profile.gd")
@@ -20,14 +21,30 @@ const MAX_HEALTH := 100
 const DAMAGE_INVULNERABILITY := 0.55
 const AIM_MIN_DISTANCE := 28.0
 
-var health := MAX_HEALTH
+var health_component: RefCounted
+var health: int:
+	get:
+		return int(health_component.get("current_health")) if health_component != null else MAX_HEALTH
+	set(value):
+		if health_component != null:
+			health_component.set("current_health", clampi(value, 0, MAX_HEALTH))
 var ammo := MAGAZINE_SIZE
 var reserve_ammo := 120
 var fire_cooldown := 0.0
 var reload_timer := 0.0
-var invulnerability_timer := 0.0
+var invulnerability_timer: float:
+	get:
+		return float(health_component.get("invulnerability_remaining")) if health_component != null else 0.0
+	set(value):
+		if health_component != null:
+			health_component.set("invulnerability_remaining", maxf(0.0, value))
 var is_reloading := false
-var is_dead := false
+var is_dead: bool:
+	get:
+		return bool(health_component.get("dead")) if health_component != null else false
+	set(value):
+		if health_component != null:
+			health_component.set("dead", value)
 var infinite_ammo := false
 var damage_multiplier := 1.0
 var character_visual: CharacterVisual
@@ -57,6 +74,7 @@ func _ready() -> void:
 	character_visual.global_position = global_position
 	add_child(character_visual)
 	movement_component = PlayerMovementScript.new()
+	health_component = PlayerHealthScript.new()
 	weapon_profile = WeaponProfileScript.new()
 	WeaponCatalogScript.configure(weapon_profile, "rifle")
 	ammo = _magazine_capacity()
@@ -70,7 +88,7 @@ func _physics_process(delta: float) -> void:
 	if is_dead:
 		velocity = Vector2.ZERO
 		return
-	invulnerability_timer = maxf(0.0, invulnerability_timer - delta)
+	health_component.call("tick", delta)
 	_melee_cooldown = maxf(0.0, _melee_cooldown - delta)
 	var aim_direction := _get_aim_direction()
 	var movement_state: Dictionary = movement_component.update(self, delta)
@@ -288,23 +306,19 @@ func _reload_duration() -> float:
 
 ## Restores health for debug testing.
 func heal(amount: int = 100) -> void:
-	if not is_dead:
-		health = mini(MAX_HEALTH, health + amount)
+	health_component.call("heal", amount, MAX_HEALTH)
 
-## Applies damage with a short grace period to prevent contact damage every frame.
+## Applies damage through PlayerHealth; this actor owns presentation and death notification.
 func take_damage(amount: int) -> void:
-	if is_dead or amount <= 0 or invulnerability_timer > 0.0:
+	if not bool(health_component.call("apply_damage", amount, DAMAGE_INVULNERABILITY)):
 		return
-	health = maxi(0, health - amount)
-	invulnerability_timer = DAMAGE_INVULNERABILITY
 	_play_sound("hit", -4.0)
 	var effects := get_tree().get_first_node_in_group("persistent_effects")
 	if effects != null:
 		effects.add_mark(PersistentMarkScript.MarkKind.BLOOD, global_position, Vector2.UP, 0.65)
 	character_visual.play_hit()
 	sprite_visual.call("set_state", "hit", 0.32)
-	if health == 0:
-		is_dead = true
+	if is_dead:
 		velocity = Vector2.ZERO
 		died.emit()
 
