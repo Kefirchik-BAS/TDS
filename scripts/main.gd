@@ -22,7 +22,8 @@ var _surface_regions: Array[Dictionary] = [
 
 func get_surface_material_at(at: Vector2) -> String:
 	for zone in _surface_regions:
-		if (zone["rect"] as Rect2).has_point(at):
+		var region: Rect2 = zone["rect"]
+		if region.has_point(at):
 			return str(zone["material"])
 	return "concrete"
 
