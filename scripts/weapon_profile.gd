@@ -18,7 +18,7 @@ class_name WeaponProfile
 # Muzzle: barrel tip. Casing: receiver/ejection-port area, on the near side.
 const SOURCE_RIG_SCALE := 0.42
 const RIFLE_MUZZLE_SOURCE := Vector2(130.0, 46.0)
-const RIFLE_CASING_SOURCE := Vector2(24.0, 42.0)
+const RIFLE_CASING_SOURCE := Vector2(43.0, 22.0)
 
 func get_muzzle_offset(direction_index: int) -> Vector2:
 	var fallback := RIFLE_MUZZLE_SOURCE
@@ -29,7 +29,7 @@ func get_muzzle_offset(direction_index: int) -> Vector2:
 func get_casing_offset(direction_index: int) -> Vector2:
 	var fallback := RIFLE_CASING_SOURCE
 	if weapon_id == "pistol":
-		fallback = Vector2(22.0, 30.0)
+		fallback = Vector2(32.0, 18.0)
 	return _get_vector(casing_offsets, direction_index, fallback * SOURCE_RIG_SCALE)
 
 func get_muzzle_offset_for_direction(direction: Vector2) -> Vector2:
