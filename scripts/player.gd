@@ -68,7 +68,14 @@ func _physics_process(delta: float) -> void:
 		velocity = Vector2.ZERO
 		return
 	invulnerability_timer = maxf(0.0, invulnerability_timer - delta)
-	var input_vector := Input.get_vector("move_left", "move_right", "move_up", "move_down")
+	var aim_direction := get_global_mouse_position() - global_position
+	if aim_direction.length_squared() < 0.001:
+		aim_direction = Vector2.RIGHT
+	else:
+		aim_direction = aim_direction.normalized()
+	var forward_input := float(Input.is_action_pressed("move_up")) - float(Input.is_action_pressed("move_down"))
+	var strafe_input := float(Input.is_action_pressed("move_right")) - float(Input.is_action_pressed("move_left"))
+	var input_vector := (aim_direction * forward_input + aim_direction.rotated(PI * 0.5) * strafe_input).normalized() if absf(forward_input) + absf(strafe_input) > 0.0 else Vector2.ZERO
 	var is_running := Input.is_key_pressed(KEY_SHIFT)
 	velocity = input_vector * (RUN_SPEED if is_running else WALK_SPEED)
 	move_and_slide()
@@ -81,7 +88,6 @@ func _physics_process(delta: float) -> void:
 		footstep_timer = 0.08
 	character_visual.global_position = global_position
 	character_visual.rotation = 0.0
-	var aim_direction := get_global_mouse_position() - global_position
 	character_visual.set_facing_from_vector(aim_direction)
 	sprite_visual.call("set_facing", aim_direction)
 	if not bool(sprite_visual.call("is_locked")):
