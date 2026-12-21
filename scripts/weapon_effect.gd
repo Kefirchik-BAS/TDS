@@ -10,6 +10,7 @@ var shooter: CollisionObject2D
 var _slow_time := 0.0
 var _settled := false
 var _flight_elapsed := 0.0
+var _casing_sound_played := false
 var initial_spin := 0.0
 
 func _ready() -> void:
@@ -20,6 +21,9 @@ func _ready() -> void:
 		linear_damp = 2.1
 		angular_damp = 0.55
 		can_sleep = true
+		contact_monitor = true
+		max_contacts_reported = 4
+		body_entered.connect(_on_casing_body_entered)
 		continuous_cd = RigidBody2D.CCD_MODE_CAST_RAY
 		var material := PhysicsMaterial.new()
 		material.friction = 0.96
@@ -66,6 +70,7 @@ func _physics_process(delta: float) -> void:
 		else:
 			_slow_time = 0.0
 		if _slow_time >= 0.24 or sleeping:
+			_play_casing_impact()
 			linear_velocity = Vector2.ZERO
 			angular_velocity = 0.0
 			freeze = true
@@ -76,6 +81,18 @@ func _physics_process(delta: float) -> void:
 		queue_free()
 	else:
 		queue_redraw()
+func _on_casing_body_entered(_body: Node2D) -> void:
+	if kind == EffectKind.CASING:
+		_play_casing_impact()
+
+func _play_casing_impact() -> void:
+	if _casing_sound_played:
+		return
+	_casing_sound_played = true
+	var audio := get_tree().get_first_node_in_group("audio_manager")
+	if audio != null and audio.has_method("play_casing_impact"):
+		audio.call("play_casing_impact", global_position, -25.0)
+
 func _draw() -> void:
 	if kind == EffectKind.MUZZLE:
 		var fade := clampf(1.0 - elapsed / lifetime, 0.0, 1.0)
