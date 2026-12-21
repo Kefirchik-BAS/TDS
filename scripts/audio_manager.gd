@@ -17,6 +17,7 @@ var _rng := RandomNumberGenerator.new()
 var _ambience_player: AudioStreamPlayer
 var _weapon_streams: Array[AudioStream] = []
 var _footstep_streams: Array[AudioStream] = []
+var _combat_ambience_active := false
 
 func _ready() -> void:
 	add_to_group("audio_manager")
@@ -50,8 +51,9 @@ func _start_ambience() -> void:
 	_ambience_player.play()
 
 func set_combat_ambience(active: bool) -> void:
-	if _ambience_player == null:
+	if _ambience_player == null or active == _combat_ambience_active:
 		return
+	_combat_ambience_active = active
 	if active:
 		var combat := load("res://assets/audio/ambience/bed_contact.mp3") as AudioStreamMP3
 		if combat != null:
@@ -70,7 +72,7 @@ func play(sound_name: String, at: Vector2 = Vector2.ZERO, volume_db: float = 0.0
 		return
 	var stream: AudioStream = _streams[sound_name]
 	if sound_name == "gunshot" and not _weapon_streams.is_empty():
-		stream = _weapon_streams[_rng.randi_range(0, _weapon_streams.size() - 1)]
+		stream = _weapon_streams[0]
 	elif sound_name == "footstep" and not _footstep_streams.is_empty():
 		stream = _footstep_streams[_rng.randi_range(0, _footstep_streams.size() - 1)]
 	var player := AudioStreamPlayer2D.new()
