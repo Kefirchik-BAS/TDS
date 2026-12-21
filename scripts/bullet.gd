@@ -6,7 +6,7 @@ const MarkScript = preload("res://scripts/persistent_mark.gd")
 const EffectsManagerScript = preload("res://scripts/persistent_effects.gd")
 
 var direction := Vector2.RIGHT
-var speed := 900.0
+var speed := 1850.0
 var damage := 25
 var lifetime := 1.15
 var shooter: CollisionObject2D
@@ -87,8 +87,8 @@ func _spawn_impact(at: Vector2, organic: bool) -> void:
 	impact.global_position = at
 
 func _draw() -> void:
-	draw_line(Vector2(-12, 0), Vector2(2, 0), Color(1.0, 0.72, 0.25, 0.55), 2.0)
-	draw_circle(Vector2.ZERO, 2.7, Color("#fff0b0"))
+	draw_line(Vector2(-5, 0), Vector2(1, 0), Color(1.0, 0.76, 0.42, 0.42), 0.8)
+	draw_circle(Vector2.ZERO, 1.0, Color("#ffe4a3"))
 
 func _play_impact_sound(at: Vector2) -> void:
 	var audio := get_tree().get_first_node_in_group("audio_manager")
