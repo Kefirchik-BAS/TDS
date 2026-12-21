@@ -1,0 +1,94 @@
+[
+  {
+    "path": "Survivor Spine/images/ammo_clip_empty.png",
+    "size": 1099
+  },
+  {
+    "path": "Survivor Spine/images/ammo_clip_full.png",
+    "size": 1209
+  },
+  {
+    "path": "Survivor Spine/images/arm.png",
+    "size": 4312
+  },
+  {
+    "path": "Survivor Spine/images/backpack.png",
+    "size": 16070
+  },
+  {
+    "path": "Survivor Spine/images/flashlight.png",
+    "size": 1729
+  },
+  {
+    "path": "Survivor Spine/images/foot.png",
+    "size": 3239
+  },
+  {
+    "path": "Survivor Spine/images/forearm.png",
+    "size": 2914
+  },
+  {
+    "path": "Survivor Spine/images/hand_fist.png",
+    "size": 2436
+  },
+  {
+    "path": "Survivor Spine/images/hand_flashlight.png",
+    "size": 2680
+  },
+  {
+    "path": "Survivor Spine/images/hand_grab_ammo.png",
+    "size": 2591
+  },
+  {
+    "path": "Survivor Spine/images/hand_holding_gun.png",
+    "size": 2364
+  },
+  {
+    "path": "Survivor Spine/images/hand_hold_knife.png",
+    "size": 2385
+  },
+  {
+    "path": "Survivor Spine/images/hand_steadying_gun.png",
+    "size": 2473
+  },
+  {
+    "path": "Survivor Spine/images/head.png",
+    "size": 6323
+  },
+  {
+    "path": "Survivor Spine/images/knife.png",
+    "size": 1926
+  },
+  {
+    "path": "Survivor Spine/images/leg.png",
+    "size": 3871
+  },
+  {
+    "path": "Survivor Spine/images/muzzle_flash_01.png",
+    "size": 18184
+  },
+  {
+    "path": "Survivor Spine/images/pistol.png",
+    "size": 1271
+  },
+  {
+    "path": "Survivor Spine/images/rifle.png",
+    "size": 5267
+  },
+  {
+    "path": "Survivor Spine/images/shotgun.png",
+    "size": 3893
+  },
+  {
+    "path": "Survivor Spine/images/torso.png",
+    "size": 12936
+  },
+  {
+    "path": "Survivor Spine/survivor.spine",
+    "size": 11678
+  },
+  {
+    "path": "Survivor Spine/survivor_legs.spine",
+    "size": 1374
+  }
+]
