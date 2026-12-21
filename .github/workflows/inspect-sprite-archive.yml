@@ -1,0 +1,58 @@
+name: Inspect sprite archive
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "Top_Down_Survivor.zip"
+      - ".github/workflows/inspect-sprite-archive.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Inspect ZIP without extracting executable content
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import hashlib, os, struct, zipfile
+          path = "Top_Down_Survivor.zip"
+          h = hashlib.sha256()
+          with open(path, "rb") as f:
+              for chunk in iter(lambda: f.read(1024 * 1024), b""):
+                  h.update(chunk)
+          print("ARCHIVE_SHA256=" + h.hexdigest())
+          with zipfile.ZipFile(path) as z:
+              infos = z.infolist()
+              print("ENTRY_COUNT=" + str(len(infos)))
+              total = sum(i.file_size for i in infos)
+              print("UNCOMPRESSED_BYTES=" + str(total))
+              suspicious = []
+              images = []
+              for i in infos:
+                  name = i.filename
+                  ext = os.path.splitext(name.lower())[1]
+                  print(f"ENTRY|{i.file_size}|{i.compress_size}|{name}")
+                  if ext in {".exe", ".dll", ".bat", ".cmd", ".ps1", ".scr", ".com", ".msi", ".vbs", ".js", ".jar", ".sh"}:
+                      suspicious.append(name)
+                  if ext in {".png", ".jpg", ".jpeg", ".webp", ".gif", ".bmp"}:
+                      images.append((name, i.file_size))
+              print("IMAGE_COUNT=" + str(len(images)))
+              print("EXECUTABLE_OR_SCRIPT_FILES=" + repr(suspicious))
+              for name, size in images:
+                  try:
+                      with z.open(name) as f:
+                          head = f.read(32)
+                      dims = "unknown"
+                      if head.startswith(b"\\x89PNG\\r\\n\\x1a\\n") and len(head) >= 24:
+                          dims = f"{struct.unpack('>I', head[16:20])[0]}x{struct.unpack('>I', head[20:24])[0]}"
+                      print(f"IMAGE|{dims}|{size}|{name}")
+                  except Exception as e:
+                      print(f"IMAGE_READ_ERROR|{name}|{e}")
+          PY
