@@ -273,8 +273,10 @@ func shoot() -> void:
 		# Ejection port is on the right-hand side of the receiver; brass exits sideways,
 		# while its long axis initially remains parallel to the bolt/barrel.
 		var ejection_side := aim_direction.rotated(PI * 0.5)
-		var casing_velocity := ejection_side * randf_range(190.0, 245.0)
-		casing_velocity += aim_direction * randf_range(12.0, 26.0)
+		# A broad, randomized ejection fan prevents brass from landing in one neat pile.
+		var ejection_direction := ejection_side.rotated(randf_range(-0.78, 0.78))
+		var casing_velocity := ejection_direction * randf_range(155.0, 345.0)
+		casing_velocity += aim_direction * randf_range(-35.0, 65.0)
 		_spawn_weapon_effect(WeaponEffectScript.EffectKind.CASING, casing_position, aim_direction, casing_velocity)
 	character_visual.play_one_shot("shoot", 0.18)
 	sprite_visual.call("set_state", "shoot", 0.18)
