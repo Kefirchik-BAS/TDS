@@ -204,16 +204,10 @@ func _spawn_weapon_effect(kind: int, at: Vector2, direction: Vector2) -> void:
 	effect.kind = kind
 	effect.travel_direction = direction
 	if kind == WeaponEffectScript.EffectKind.CASING:
-		effect.velocity = direction.rotated(PI * 0.5) * 145.0 + direction * 18.0 + Vector2(0.0, -42.0)
-		effect.gravity = Vector2(0.0, 310.0)
-		effect.lifetime = 0.52
-		effect.casing_landed.connect(_on_casing_landed)
+		effect.velocity = direction.rotated(PI * 0.5) * 185.0 + direction * 12.0
+		effect.shooter = self
 	get_tree().current_scene.add_child(effect)
 	effect.global_position = at
-
-func _on_casing_landed(at: Vector2) -> void:
-	var orientation := Vector2.RIGHT.rotated(randf() * TAU)
-	_add_permanent_mark(PersistentMarkScript.MarkKind.CASING, at, orientation)
 
 ## Plays a positional procedural sound through the level audio manager.
 func _play_sound(sound_name: String, volume_db: float = 0.0) -> void:
