@@ -31,8 +31,9 @@ func _process(delta: float) -> void:
 		average_ms += sample
 	average_ms /= maxf(1.0, float(fps_samples.size()))
 	var elapsed: float = game.elapsed_time if is_instance_valid(game) else 0.0
-	status_label.text = "BUILD AUDIO-TEST-1  |  FPS %d  |  Frame %.2f ms (avg %.2f)  |  HP %d  |  Ammo %d/%d  |  Kills %d  |  %02d:%02d" % [
-		fps, frame_ms, average_ms, player.health, player.ammo, player.reserve_ammo,
+	var ammo_text := "MELEE" if player.current_weapon_id == "knife" else "%d/%d" % [player.ammo, player.reserve_ammo]
+	status_label.text = "BUILD TDS  |  FPS %d  |  Frame %.2f ms (avg %.2f)  |  HP %d  |  %s  |  %s  |  Kills %d  |  %02d:%02d" % [
+		fps, frame_ms, average_ms, player.health, player.weapon_profile.display_name, ammo_text,
 		game.kill_count, int(elapsed) / 60, int(elapsed) % 60
 	]
 	if cheat_label:
@@ -122,7 +123,7 @@ func _build_ui() -> void:
 	cheat_panel.add_child(cheat_label)
 
 	var hint := Label.new()
-	hint.text = "WASD — move   |   Shift — run   |   Mouse — aim\nLMB — fire   |   R — reload   |   Esc — pause   |   F11 — fullscreen"
+	hint.text = "WASD — move   |   Shift — run   |   Mouse — aim\nLMB — fire/attack   |   1 Rifle  2 Pistol  3 Knife  |  Wheel — switch\nR — reload   |   Esc — pause   |   F11 — fullscreen"
 	hint.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
 	hint.offset_left = 18
 	hint.offset_top = -43
