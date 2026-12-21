@@ -150,6 +150,13 @@ func _play_sound(sound_name: String, volume_db: float = 0.0) -> void:
 func _create_corpse() -> void:
 	var corpse := CorpseScript.new()
 	corpse.rotation = facing.angle()
+	if sprite_visual != null:
+		var upper := sprite_visual.get_node_or_null("UpperBody") as AnimatedSprite2D
+		var feet := sprite_visual.get_node_or_null("Feet") as AnimatedSprite2D
+		if upper != null and upper.sprite_frames != null:
+			corpse.upper_texture = upper.sprite_frames.get_frame_texture(upper.animation, upper.frame)
+		if feet != null and feet.sprite_frames != null:
+			corpse.feet_texture = feet.sprite_frames.get_frame_texture(feet.animation, feet.frame)
 	get_tree().current_scene.add_child(corpse)
 	corpse.global_position = global_position
 	var effects := get_tree().get_first_node_in_group("persistent_effects")
