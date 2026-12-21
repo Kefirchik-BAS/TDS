@@ -270,11 +270,12 @@ func shoot() -> void:
 	_spawn_weapon_effect(WeaponEffectScript.EffectKind.MUZZLE, bullet.global_position, bullet.direction)
 	if current_weapon_id in ["rifle", "pistol"]:
 		var casing_position := WeaponMountsScript.casing_world_position_for_direction(global_position, aim_direction, weapon_profile)
-		var casing_direction := bullet.direction
-		var ejection_angle := casing_direction.angle() + randf_range(0.55, 2.55) * (1.0 if randf() > 0.5 else -1.0)
-		var casing_velocity := Vector2.RIGHT.rotated(ejection_angle) * randf_range(135.0, 285.0)
-		casing_velocity += casing_direction * randf_range(-18.0, 34.0)
-		_spawn_weapon_effect(WeaponEffectScript.EffectKind.CASING, casing_position, casing_direction, casing_velocity)
+		# Ejection port is on the right-hand side of the receiver; brass exits sideways,
+		# while its long axis initially remains parallel to the bolt/barrel.
+		var ejection_side := aim_direction.rotated(PI * 0.5)
+		var casing_velocity := ejection_side * randf_range(190.0, 245.0)
+		casing_velocity += aim_direction * randf_range(12.0, 26.0)
+		_spawn_weapon_effect(WeaponEffectScript.EffectKind.CASING, casing_position, aim_direction, casing_velocity)
 	character_visual.play_one_shot("shoot", 0.18)
 	sprite_visual.call("set_state", "shoot", 0.18)
 	if not infinite_ammo:
