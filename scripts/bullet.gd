@@ -10,6 +10,7 @@ var speed := 1850.0
 var damage := 25
 var max_distance := 1800.0
 var shooter: CollisionObject2D
+var collision_mask_override := -1
 var _spent := false
 var _distance_travelled := 0.0
 
@@ -17,7 +18,7 @@ func _ready() -> void:
 	if direction.length_squared() > 0.001:
 		rotation = direction.angle()
 	collision_layer = 4
-	collision_mask = 3
+	collision_mask = 3 if collision_mask_override < 0 else collision_mask_override
 	monitoring = false
 	monitorable = false
 
@@ -63,9 +64,11 @@ func _handle_impact(hit: Dictionary) -> void:
 	var hit_position: Vector2 = hit.get("position", global_position)
 	var hit_normal: Vector2 = hit.get("normal", -direction)
 	hit_position -= hit_normal.normalized() * 0.5
-	var organic := target != null and target.has_method("take_damage")
-	if organic:
+	var damageable := target != null and target.has_method("take_damage")
+	var organic := damageable and target.is_in_group("enemies")
+	if damageable:
 		target.call("take_damage", damage)
+	if organic:
 		_add_mark(MarkScript.MarkKind.BLOOD, hit_position, hit_normal, 0.55)
 		_spawn_impact(hit_position, true)
 	else:
@@ -108,8 +111,8 @@ func _spawn_impact(at: Vector2, organic: bool) -> void:
 	impact.global_position = at
 
 func _draw() -> void:
-	draw_line(Vector2(-5, 0), Vector2(1, 0), Color(1.0, 0.76, 0.42, 0.42), 0.8)
-	draw_circle(Vector2.ZERO, 1.0, Color("#ffe4a3"))
+	draw_line(Vector2(-13, 0), Vector2(2, 0), Color(1.0, 0.76, 0.42, 0.70), 1.5)
+	draw_circle(Vector2.ZERO, 1.4, Color("#ffe4a3"))
 
 func _play_impact_sound(at: Vector2, surface: String) -> void:
 	var audio := get_tree().get_first_node_in_group("audio_manager")
