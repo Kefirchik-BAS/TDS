@@ -17,6 +17,10 @@ var _rng := RandomNumberGenerator.new()
 var _ambience_player: AudioStreamPlayer
 var _weapon_streams: Array[AudioStream] = []
 var _footstep_streams: Array[AudioStream] = []
+var _impact_generic: AudioStream
+var _impact_metal: AudioStream
+var _footstep_concrete: AudioStream
+var _footstep_grass: AudioStream
 var _combat_ambience_active := false
 
 func _ready() -> void:
@@ -34,8 +38,10 @@ func _ready() -> void:
 			_footstep_streams.append(stream)
 	if not _weapon_streams.is_empty():
 		_streams["gunshot"] = _weapon_streams[0]
-	if not _footstep_streams.is_empty():
-		_streams["footstep"] = _footstep_streams[0]
+	_footstep_concrete = load("res://assets/audio/foley/footstep_concrete.ogg") as AudioStream
+	_footstep_grass = load("res://assets/audio/foley/footstep_grass.ogg") as AudioStream
+	_impact_generic = load("res://assets/audio/impacts/impact_generic.ogg") as AudioStream
+	_impact_metal = load("res://assets/audio/impacts/impact_metal.ogg") as AudioStream
 	_start_ambience()
 
 func _start_ambience() -> void:
@@ -75,12 +81,44 @@ func play(sound_name: String, at: Vector2 = Vector2.ZERO, volume_db: float = 0.0
 		stream = _weapon_streams[0]
 	elif sound_name == "footstep" and not _footstep_streams.is_empty():
 		stream = _footstep_streams[_rng.randi_range(0, _footstep_streams.size() - 1)]
+	_play_stream_at(stream, at, volume_db)
+
+func play_footstep(surface: String, at: Vector2, volume_db: float = -12.0, running: bool = false) -> void:
+	var stream: AudioStream = _footstep_concrete if _footstep_concrete != null else _streams["footstep"]
+	match surface:
+		"grass", "soil":
+			if _footstep_grass != null:
+				stream = _footstep_grass
+		"gravel":
+			if _footstep_grass != null:
+				stream = _footstep_grass
+		"metal":
+			if _impact_metal != null:
+				stream = _impact_metal
+		"wood":
+			if _footstep_concrete != null:
+				stream = _footstep_concrete
+	if running:
+		volume_db += 1.5
+	_play_stream_at(stream, at, volume_db)
+
+func play_surface_impact(surface: String, at: Vector2, volume_db: float = -7.0) -> void:
+	var stream: AudioStream = _impact_generic if _impact_generic != null else _streams["impact"]
+	if surface == "metal" and _impact_metal != null:
+		stream = _impact_metal
+	_play_stream_at(stream, at, volume_db)
+
+func _play_stream_at(stream: AudioStream, at: Vector2, volume_db: float) -> void:
+	if stream == null:
+		return
 	var player := AudioStreamPlayer2D.new()
 	player.stream = stream
 	player.bus = "Master"
 	player.volume_db = volume_db
 	player.global_position = at
-	player.max_distance = 1200.0
+	player.max_distance = 1500.0
+	player.attenuation = 1.25
+	player.panning_strength = 1.0
 	add_child(player)
 	player.finished.connect(player.queue_free)
 	player.play()
