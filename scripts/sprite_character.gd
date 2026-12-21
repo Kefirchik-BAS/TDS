@@ -46,7 +46,7 @@ func _build_animations() -> void:
 	_add_sequence(upper_frames, "idle", _upper_path("idle"), 20, IDLE_FPS, true)
 	_add_sequence(upper_frames, "move", _upper_path("move"), 20, WALK_FPS, true)
 	_add_sequence(upper_frames, "reload", _upper_path("reload"), _reload_count(), ACTION_FPS, false)
-	_add_sequence(upper_frames, "shoot", _upper_path("shoot"), 3, ACTION_FPS, false)
+	_add_sequence(upper_frames, "shoot", _upper_path("shoot"), _shoot_count(), ACTION_FPS, false)
 	_add_sequence(upper_frames, "melee", _upper_path("meleeattack"), 15, ACTION_FPS, false)
 	_upper.sprite_frames = upper_frames
 
@@ -64,7 +64,19 @@ func _upper_path(animation: String) -> String:
 	return SOURCE + weapon_type + "/" + animation + "/" + prefix
 
 func _reload_count() -> int:
-	return 20 if weapon_type != "handgun" else 15
+	if weapon_type == "knife":
+		return 0
+	return 15 if weapon_type == "handgun" else 20
+
+func _shoot_count() -> int:
+	return 0 if weapon_type == "knife" else 3
+
+func set_weapon_type(next_weapon: String) -> void:
+	if next_weapon not in ["rifle", "handgun", "knife"] or weapon_type == next_weapon:
+		return
+	weapon_type = next_weapon
+	_build_animations()
+	_play_state("idle")
 
 func _add_sequence(frames: SpriteFrames, animation: String, pattern: String, count: int, fps: float, loops: bool) -> void:
 	if count <= 0:
@@ -93,7 +105,7 @@ func _process(delta: float) -> void:
 		return
 
 func set_state(next_state: String, lock_seconds: float = 0.0) -> void:
-	if next_state not in ["idle", "walk", "run", "shoot", "hit", "reload"]:
+	if next_state not in ["idle", "walk", "run", "shoot", "hit", "reload", "melee"]:
 		return
 	if state == next_state and lock_seconds <= 0.0:
 		return
@@ -122,6 +134,9 @@ func _play_state(next_state: String) -> void:
 			feet_animation = "idle"
 		"shoot":
 			upper_animation = "shoot"
+			feet_animation = "idle"
+		"melee":
+			upper_animation = "melee"
 			feet_animation = "idle"
 	if _upper.sprite_frames != null and _upper.sprite_frames.has_animation(upper_animation):
 		_upper.play(upper_animation)
