@@ -184,7 +184,11 @@ func switch_weapon(next_weapon: String) -> void:
 	fire_cooldown = 0.0
 	if character_visual != null:
 		character_visual.play_state("idle", true)
-	_play_sound("weapon_swap", -13.0)
+	var audio := get_tree().get_first_node_in_group("audio_manager")
+	if audio != null and audio.has_method("play_weapon_swap"):
+		audio.call("play_weapon_swap", next_weapon, global_position, -13.0)
+	else:
+		_play_sound("weapon_swap", -13.0)
 
 func _perform_knife_attack() -> void:
 	if _melee_cooldown > 0.0:
@@ -363,7 +367,7 @@ func _play_surface_impact(at: Vector2, surface: String, volume_db: float) -> voi
 	if audio != null:
 		audio.call("play_surface_impact", surface, at, volume_db)
 
-## Plays a positional procedural sound through the level audio manager.
+## Plays a positional recorded sound through the level audio manager.
 func _play_sound(sound_name: String, volume_db: float = 0.0) -> void:
 	var audio := get_tree().get_first_node_in_group("audio_manager")
 	if audio != null:
