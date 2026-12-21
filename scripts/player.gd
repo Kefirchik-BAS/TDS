@@ -166,6 +166,7 @@ func start_reload() -> void:
 	_play_sound("reload", -5.0)
 	reload_timer = _reload_duration()
 	character_visual.play_state("reload", true)
+	sprite_visual.call("set_state", "reload", _reload_duration())
 
 ## Transfers ammunition when the reload timer finishes.
 func _finish_reload() -> void:
