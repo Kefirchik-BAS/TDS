@@ -11,6 +11,7 @@ var damage := 25
 var max_distance := 1800.0
 var shooter: CollisionObject2D
 var collision_mask_override := -1
+var is_enemy_projectile := false
 var _spent := false
 var _distance_travelled := 0.0
 
@@ -111,8 +112,12 @@ func _spawn_impact(at: Vector2, organic: bool) -> void:
 	impact.global_position = at
 
 func _draw() -> void:
-	draw_line(Vector2(-13, 0), Vector2(2, 0), Color(1.0, 0.76, 0.42, 0.70), 1.5)
-	draw_circle(Vector2.ZERO, 1.4, Color("#ffe4a3"))
+	if is_enemy_projectile:
+		draw_line(Vector2(-19, 0), Vector2(4, 0), Color(1.0, 0.30, 0.16, 0.95), 2.2)
+		draw_circle(Vector2.ZERO, 1.8, Color("#ffb078"))
+	else:
+		draw_line(Vector2(-13, 0), Vector2(2, 0), Color(1.0, 0.76, 0.42, 0.70), 1.5)
+		draw_circle(Vector2.ZERO, 1.4, Color("#ffe4a3"))
 
 func _play_impact_sound(at: Vector2, surface: String) -> void:
 	var audio := get_tree().get_first_node_in_group("audio_manager")
