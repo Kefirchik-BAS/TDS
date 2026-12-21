@@ -278,9 +278,9 @@ func shoot() -> void:
 	get_tree().current_scene.add_child(bullet)
 	_spawn_weapon_effect(WeaponEffectScript.EffectKind.MUZZLE, bullet.global_position, bullet.direction)
 	if current_weapon_id in ["rifle", "pistol"]:
-		# Keep the ejection point explicitly on the receiver's right side in weapon-local space.
-		# The previous profile offset was rotated from the character pivot and landed behind the receiver.
-		var casing_position := global_position + aim_direction * 34.0 + aim_direction.rotated(-PI * 0.5) * 9.0
+		# Use the measured ejection-port anchor from the actual centered weapon frame.
+		# WeaponProfile rotates this local sprite coordinate into world space.
+		var casing_position := WeaponMountsScript.casing_world_position_for_direction(global_position, aim_direction, weapon_profile)
 		# Ejection port is on the right-hand side of the receiver; brass exits sideways,
 		# while its long axis initially remains parallel to the bolt/barrel.
 		var ejection_side := aim_direction.rotated(PI * 0.5)
