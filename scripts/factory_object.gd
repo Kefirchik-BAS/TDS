@@ -1,4 +1,6 @@
 extends StaticBody2D
+
+const ImpactScript = preload("res://scripts/impact_effect.gd")
 ## Industrial prop with collision and a compact painted top-down illustration.
 
 var kind := "crate"
@@ -32,6 +34,11 @@ func take_damage(amount: int) -> void:
 		return
 	health = maxi(0, health - amount)
 	if health == 0:
+		var debris := ImpactScript.new()
+		debris.glass = kind == "glass"
+		debris.dust = kind != "glass"
+		get_tree().current_scene.add_child(debris)
+		debris.global_position = global_position
 		var audio := get_tree().get_first_node_in_group("audio_manager")
 		if audio != null:
 			audio.call("play", "glass_break" if kind == "glass" else "wood_break" if kind in ["crate", "pallet"] else "metal_break", global_position, -3.0)
