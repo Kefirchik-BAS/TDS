@@ -4,6 +4,7 @@ extends CharacterBody2D
 signal died
 
 const BulletScript = preload("res://scripts/bullet.gd")
+const PlayerMovementScript = preload("res://scripts/player_movement.gd")
 const VisualScript = preload("res://scripts/character_visual.gd")
 const AssetLoader = preload("res://scripts/character_asset_loader.gd")
 const WeaponProfileScript = preload("res://scripts/weapon_profile.gd")
@@ -13,8 +14,6 @@ const WeaponEffectScript = preload("res://scripts/weapon_effect.gd")
 const PersistentMarkScript = preload("res://scripts/persistent_mark.gd")
 const SpriteCharacterScript = preload("res://scripts/sprite_character.gd")
 const CHARACTER_MANIFEST := "res://assets/characters/operative/manifest.json"
-const WALK_SPEED := 160.0
-const RUN_SPEED := 255.0
 const MAGAZINE_SIZE := 24
 const RELOAD_SECONDS := 1.25
 const MAX_HEALTH := 100
@@ -34,7 +33,7 @@ var damage_multiplier := 1.0
 var character_visual: CharacterVisual
 var sprite_visual: Node2D
 var weapon_profile: WeaponProfile
-var footstep_timer := 0.0
+var movement_component: RefCounted
 var current_weapon_id := "rifle"
 var _weapon_ammo := {"rifle": 24, "pistol": 15, "knife": 0}
 var _weapon_reserve := {"rifle": 120, "pistol": 90, "knife": 0}
@@ -57,6 +56,7 @@ func _ready() -> void:
 	character_visual.top_level = true
 	character_visual.global_position = global_position
 	add_child(character_visual)
+	movement_component = PlayerMovementScript.new()
 	weapon_profile = WeaponProfileScript.new()
 	WeaponCatalogScript.configure(weapon_profile, "rifle")
 	ammo = _magazine_capacity()
@@ -73,20 +73,9 @@ func _physics_process(delta: float) -> void:
 	invulnerability_timer = maxf(0.0, invulnerability_timer - delta)
 	_melee_cooldown = maxf(0.0, _melee_cooldown - delta)
 	var aim_direction := _get_aim_direction()
-	var forward_input := float(Input.is_action_pressed("move_up")) - float(Input.is_action_pressed("move_down"))
-	var strafe_input := float(Input.is_action_pressed("move_right")) - float(Input.is_action_pressed("move_left"))
-	# Movement is locked to map/world axes, never rotated with the character's aim.
-	var input_vector := Vector2(strafe_input, -forward_input).normalized() if absf(forward_input) + absf(strafe_input) > 0.0 else Vector2.ZERO
-	var is_running := Input.is_key_pressed(KEY_SHIFT)
-	velocity = input_vector * (RUN_SPEED if is_running else WALK_SPEED)
-	move_and_slide()
-	if input_vector.length_squared() > 0.01:
-		footstep_timer -= delta
-		if footstep_timer <= 0.0:
-			_play_footstep(_surface_material_at(global_position), -13.0)
-			footstep_timer = 0.29 if is_running else 0.42
-	else:
-		footstep_timer = 0.08
+	var movement_state: Dictionary = movement_component.update(self, delta)
+	var input_vector: Vector2 = movement_state["input_vector"]
+	var is_running: bool = movement_state["is_running"]
 	character_visual.global_position = global_position
 	character_visual.rotation = 0.0
 	character_visual.set_facing_from_vector(aim_direction)
